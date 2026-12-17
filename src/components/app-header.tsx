@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -8,15 +9,23 @@ import { cn } from "@/lib/utils";
 
 export function AppHeader() {
   const pathname = usePathname();
+  const reduceMotion = useReducedMotion();
 
   return (
     <header className="sticky top-0 z-40 border-b bg-card">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6">
         <Link
           href="/"
-          className="truncate rounded-md font-heading text-lg font-bold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="flex min-w-0 items-center gap-2 rounded-md px-1 font-display text-2xl leading-none tracking-wide outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          {site.name}
+          {/* El punto late suave: es el "pulso" del nombre. */}
+          <motion.span
+            aria-hidden
+            className="size-2.5 shrink-0 rounded-full bg-brand"
+            animate={reduceMotion ? undefined : { scale: [1, 1.35, 1], opacity: [1, 0.65, 1] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <span className="truncate pt-0.5">{site.name}</span>
         </Link>
         <nav aria-label="Principal" className="flex h-full min-w-0 flex-1 gap-1 overflow-x-auto">
           {site.nav.map(({ href, label }) => {

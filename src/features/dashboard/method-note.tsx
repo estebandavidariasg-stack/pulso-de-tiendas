@@ -10,8 +10,11 @@ export function MethodNote() {
   const otherGaps = dataset.gaps.filter((gap) => !gap.nightly);
 
   return (
-    <section aria-labelledby="method-title" className="space-y-2 px-1 text-sm text-muted-foreground">
-      <h2 id="method-title" className="font-medium text-foreground">
+    <section
+      aria-labelledby="method-title"
+      className="space-y-3 border-t-2 border-foreground px-1 pt-4 text-sm text-muted-foreground"
+    >
+      <h2 id="method-title" className="font-display text-2xl leading-none tracking-wide text-foreground">
         Cómo se calcula
       </h2>
       <ul className="max-w-prose list-disc space-y-1.5 pl-5">

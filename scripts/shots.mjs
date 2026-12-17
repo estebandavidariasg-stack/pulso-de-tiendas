@@ -48,6 +48,8 @@ for (const [size, options] of sizes) {
       if (overflow > 0) problems.push(`se desborda ${overflow} px hacia la derecha`);
 
       const file = `${out}/${name.replaceAll("/", "-")}-${size}-${theme === "dark" ? "oscuro" : "claro"}.png`;
+      // Las gráficas se dibujan al entrar: se espera a que terminen.
+      await page.waitForTimeout(1500);
       await page.screenshot({ path: file, fullPage: true });
       console.log(problems.length > 0 ? `✗ ${file}` : `✓ ${file}`);
       for (const problem of problems) console.log(`    ${problem}`);

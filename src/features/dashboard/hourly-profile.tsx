@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts";
 import { type ChartConfig, ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import { dataset } from "@/data/availability";
@@ -40,6 +41,7 @@ function HourlyTooltip({ day, active, payload }: HourlyTooltipProps) {
 
 /** Perfil por hora: promedio de cada hora del día. Con un día filtrado, ese día frente al periodo. */
 export function HourlyProfile({ day }: { day: string | null }) {
+  const animated = !useReducedMotion();
   const rows: HourRow[] = Array.from({ length: 24 }, (_, hour) => {
     const period = dataset.hours.find((item) => item.hour === hour)?.avg;
     if (!day) return { hour, selected: period };
@@ -50,6 +52,7 @@ export function HourlyProfile({ day }: { day: string | null }) {
   return (
     <Panel
       id="hourly-title"
+      kicker="03 · Ritmo del día"
       title="Perfil por hora"
       description={
         day
@@ -79,7 +82,9 @@ export function HourlyProfile({ day }: { day: string | null }) {
             dataKey="selected"
             fill="var(--color-selected)"
             radius={[3, 3, 0, 0]}
-            isAnimationActive={false}
+            isAnimationActive={animated}
+            animationDuration={400}
+            animationEasing="ease-out"
           />
           {day && (
             <Line
@@ -88,7 +93,9 @@ export function HourlyProfile({ day }: { day: string | null }) {
               stroke="var(--color-period)"
               strokeWidth={2}
               dot={{ r: 2, fill: "var(--color-period)" }}
-              isAnimationActive={false}
+              isAnimationActive={animated}
+              animationDuration={500}
+              animationEasing="ease-out"
             />
           )}
         </ComposedChart>

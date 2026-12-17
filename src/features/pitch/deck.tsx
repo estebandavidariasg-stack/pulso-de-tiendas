@@ -48,7 +48,13 @@ const DECK_CSS = `
     animation: pitch-forward 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   }
   [data-direction="back"] [data-active] { animation-name: pitch-back; }
+  /* El contenido sube por partes detrás de la cortina. Solo al navegar y en pantalla: el PDF no lo ve. */
+  [data-direction] [data-active] [data-rise] {
+    animation: pitch-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(0.15s + var(--rise, 0) * 0.09s);
+  }
 }
+@keyframes pitch-rise { from { opacity: 0; transform: translateY(1.5rem); } }
 @keyframes pitch-forward { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
 @keyframes pitch-back { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 
@@ -67,22 +73,33 @@ const DECK_CSS = `
 }
 `;
 
-/** Fondo de cada tipo de diapositiva. */
-const TONE: Record<Slide["type"], string> = {
-  cover: "bg-primary text-primary-foreground",
-  problem: "bg-background text-foreground",
-  solution: "bg-background text-foreground",
-  demo: "bg-muted text-foreground",
-  impact: "bg-background text-foreground",
-  next: "bg-primary text-primary-foreground",
+/*
+ * Ritmo de revista: las páginas alternan papel crema, naranja pleno y tinta.
+ * Portada y demo van en naranja, el cierre en tinta y las de pasos se turnan.
+ */
+type Tone = "paper" | "brand" | "ink";
+
+const TONE: Record<Tone, string> = {
+  paper: "bg-background text-foreground",
+  brand: "bg-brand text-brand-foreground",
+  ink: "bg-ink text-background",
 };
 
-/** Diapositivas cuya esquina inferior derecha, donde va el indicador, es de color. */
-const PRIMARY_CORNER: ReadonlySet<Slide["type"]> = new Set([
-  "cover",
-  "impact",
-  "next",
-]);
+/** Color del indicador de página, que va en la esquina inferior derecha. */
+const NAV_TONE: Record<Tone, string> = {
+  paper: "text-muted-foreground",
+  brand: "text-brand-foreground",
+  ink: "text-background",
+};
+
+function toneOf(slides: Slide[], i: number): Tone {
+  const slide = slides[i];
+  if (slide.type === "cover" || slide.type === "demo") return "brand";
+  if (slide.type === "next") return "ink";
+  if (slide.type !== "solution") return "paper";
+  const solutionsBefore = slides.slice(0, i).filter(({ type }) => type === "solution").length;
+  return solutionsBefore % 2 === 0 ? "ink" : "paper";
+}
 
 /*
  * --u es la unidad de toda la diapositiva: el 1 % del ancho en 16:9. Se limita por
@@ -90,12 +107,18 @@ const PRIMARY_CORNER: ReadonlySet<Slide["type"]> = new Set([
  * celular. Las composiciones horizontales miran la proporción de la diapositiva con
  * @container: `landscape:` no sirve porque al crear el PDF mira el papel.
  */
-const FRAME =
-  "[--u:max(7px,min(1cqw,1.778cqh))] px-[calc(var(--u)*6)] pt-[calc(var(--u)*5.5)] pb-[max(5rem,calc(var(--u)*8))]";
+const UNIT = "[--u:max(7px,min(1cqw,1.778cqh))]";
+const FRAME = cn(
+  UNIT,
+  "px-[calc(var(--u)*6)] pt-[max(3.25rem,calc(var(--u)*6.2))] pb-[max(5rem,calc(var(--u)*8))]",
+);
 const BODY =
   "text-[length:calc(var(--u)*2.9)] leading-[1.28] text-pretty [overflow-wrap:anywhere]";
 const SMALL =
   "text-[length:max(1rem,calc(var(--u)*1.9))] leading-[1.35] text-pretty [overflow-wrap:anywhere]";
+/** Etiqueta pequeña en mayúsculas y muy espaciada, como la de una revista. */
+const LABEL =
+  "text-[length:max(0.6875rem,calc(var(--u)*1.35))] leading-none font-semibold tracking-[0.28em] uppercase";
 const FOCUS =
   "outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current";
 
@@ -159,6 +182,10 @@ export function Deck({ slides }: { slides: Slide[] }) {
 
   if (total === 0) return null;
 
+  // El nombre del proyecto encabeza cada página, como el lomo de una revista.
+  const project = slides.find((slide) => slide.type === "cover")?.title ?? "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+
   return (
     <main
       data-deck
@@ -180,9 +207,20 @@ export function Deck({ slides }: { slides: Slide[] }) {
             aria-label={`${i + 1} de ${total}`}
             className={cn(
               "absolute inset-0 overflow-x-hidden overflow-y-auto [container-type:size]",
-              TONE[slide.type],
+              TONE[toneOf(slides, i)],
             )}
           >
+            <p
+              aria-hidden
+              className={cn(
+                UNIT,
+                LABEL,
+                "absolute inset-x-[calc(var(--u)*6)] top-[max(1.25rem,calc(var(--u)*2.8))] flex items-center gap-[1.2em] whitespace-nowrap",
+              )}
+            >
+              {[project, `${pad(i + 1)} / ${pad(total)}`].filter(Boolean).join(" · ")}
+              <span className="h-px flex-1 bg-current opacity-35" />
+            </p>
             <SlideContent slide={slide} />
           </section>
         ))}
@@ -192,9 +230,8 @@ export function Deck({ slides }: { slides: Slide[] }) {
         aria-label="Diapositivas"
         className={cn(
           "absolute right-[max(0.5rem,2vw)] bottom-[max(0.5rem,1.5vw)] z-10 flex items-center text-[length:max(1rem,1.25vw)] print:hidden",
-          PRIMARY_CORNER.has(slides[index].type)
-            ? "text-primary-foreground"
-            : "text-muted-foreground",
+          // En la de impacto, la esquina cae sobre la mitad naranja.
+          NAV_TONE[slides[index].type === "impact" ? "brand" : toneOf(slides, index)],
         )}
       >
         <NavButton
@@ -272,12 +309,17 @@ function SlideContent({ slide }: { slide: Slide }) {
 
 function Cover({ slide }: { slide: CoverSlide }) {
   return (
-    <div className={cn(FRAME, "flex min-h-full flex-col justify-between gap-[calc(var(--u)*4)]")}>
+    <div className={cn(FRAME, "flex min-h-full flex-col justify-between gap-[calc(var(--u)*3)]")}>
       <Title as="h1" text={slide.title} scale={1.25} />
-      <div className="flex flex-col gap-[calc(var(--u)*2.5)] [@container_(min-aspect-ratio:1/1)]:flex-row [@container_(min-aspect-ratio:1/1)]:items-end [@container_(min-aspect-ratio:1/1)]:justify-between [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]">
-        <p className={cn(BODY, "max-w-[calc(var(--u)*52)]")}>{slide.tagline}</p>
+      <div
+        data-rise
+        className="flex flex-col gap-[calc(var(--u)*2.5)] border-t-2 border-current pt-[calc(var(--u)*1.8)] [--rise:1] [@container_(min-aspect-ratio:1/1)]:flex-row [@container_(min-aspect-ratio:1/1)]:items-end [@container_(min-aspect-ratio:1/1)]:justify-between [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]"
+      >
+        <p className="max-w-[calc(var(--u)*52)] text-[length:max(1.05rem,calc(var(--u)*2.7))] leading-[1.28] font-medium text-pretty [overflow-wrap:anywhere]">
+          {slide.tagline}
+        </p>
         {slide.team && (
-          <p className={cn(SMALL, "[@container_(min-aspect-ratio:1/1)]:max-w-[calc(var(--u)*26)] [@container_(min-aspect-ratio:1/1)]:text-right")}>
+          <p className={cn(LABEL, "leading-[1.6] [@container_(min-aspect-ratio:1/1)]:max-w-[calc(var(--u)*30)] [@container_(min-aspect-ratio:1/1)]:text-right")}>
             {slide.team}
           </p>
         )}
@@ -291,9 +333,13 @@ function Problem({ slide }: { slide: ProblemSlide }) {
     <div className={cn(FRAME, "flex min-h-full flex-col justify-between gap-[calc(var(--u)*4)]")}>
       <Title text={slide.title} />
       {(slide.detail || slide.source) && (
-        <div className="grid gap-[calc(var(--u)*2.5)] [@container_(min-aspect-ratio:1/1)]:grid-cols-[1fr_1.5fr] [@container_(min-aspect-ratio:1/1)]:items-end [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]">
+        <div
+          data-rise
+          className="grid gap-[calc(var(--u)*2.5)] [--rise:1] [@container_(min-aspect-ratio:1/1)]:grid-cols-[1fr_1.5fr] [@container_(min-aspect-ratio:1/1)]:items-end [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]"
+        >
           {slide.detail && (
-            <p className={cn(BODY, "[@container_(min-aspect-ratio:1/1)]:col-start-2 [@container_(min-aspect-ratio:1/1)]:row-start-1")}>
+            // La cita va con una barra naranja, como un destacado de revista.
+            <p className={cn(BODY, "border-l-[length:calc(var(--u)*0.6)] border-brand pl-[calc(var(--u)*2.4)] font-medium [@container_(min-aspect-ratio:1/1)]:col-start-2 [@container_(min-aspect-ratio:1/1)]:row-start-1")}>
               {slide.detail}
             </p>
           )}
@@ -313,23 +359,27 @@ function Solution({ slide }: { slide: SolutionSlide }) {
     <div
       className={cn(
         FRAME,
-        "flex min-h-full flex-col gap-[calc(var(--u)*5)] [@container_(min-aspect-ratio:1/1)]:grid [@container_(min-aspect-ratio:1/1)]:grid-cols-[1fr_1.1fr] [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]",
+        "flex min-h-full flex-col gap-[calc(var(--u)*5)] [@container_(min-aspect-ratio:1/1)]:grid [@container_(min-aspect-ratio:1/1)]:grid-cols-[1fr_1.25fr] [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]",
       )}
     >
-      <Title text={slide.title} scale={0.66} columnClass="[@container_(min-aspect-ratio:1/1)]:[--column:38cqw]" />
+      <Title text={slide.title} scale={0.75} columnClass="[@container_(min-aspect-ratio:1/1)]:[--column:36cqw]" />
       <ol className="flex flex-1 flex-col">
         {slide.steps.map((step, i) => (
           <li
             key={i}
-            className={cn(
-              BODY,
-              "flex flex-1 gap-[calc(var(--u)*2)] border-t-2 border-foreground py-[calc(var(--u)*1.8)]",
-            )}
+            data-rise
+            style={{ "--rise": i + 1 } as CSSProperties}
+            className="flex flex-1 items-start gap-[calc(var(--u)*2.4)] border-t-2 border-current py-[calc(var(--u)*1.6)]"
           >
-            <span aria-hidden className="font-heading font-bold text-primary tabular-nums">
-              {i + 1}
+            <span
+              aria-hidden
+              className="font-display text-[length:calc(var(--u)*6.4)] leading-[0.9] text-brand tabular-nums"
+            >
+              {String(i + 1).padStart(2, "0")}
             </span>
-            <span className="min-w-0">{step}</span>
+            <span className="min-w-0 text-[length:max(1.05rem,calc(var(--u)*2.5))] leading-[1.28] text-pretty [overflow-wrap:anywhere]">
+              {step}
+            </span>
           </li>
         ))}
       </ol>
@@ -355,16 +405,17 @@ function Demo({ slide }: { slide: DemoSlide }) {
       <div className={cn("flex flex-col items-start justify-between gap-[calc(var(--u)*4)]", !image && "flex-1")}>
         <Title
           text={slide.title}
-          scale={image ? 0.55 : 1}
+          scale={image ? 0.55 : 1.2}
           columnClass={image ? "[@container_(min-aspect-ratio:1/1)]:[--column:26cqw]" : undefined}
         />
         <a
+          data-rise
           href={slide.link.href}
           target="_blank"
           rel="noopener"
           onMouseDown={keepFocus}
           className={cn(
-            "inline-flex items-center gap-[0.5em] rounded-lg bg-primary px-[1.1em] py-[0.7em] text-[length:calc(var(--u)*2.5)] leading-tight font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-primary",
+            "inline-flex items-center gap-[0.5em] rounded-full bg-ink px-[1.3em] py-[0.7em] text-[length:calc(var(--u)*2.5)] leading-tight font-semibold text-background transition-opacity [--rise:1] hover:opacity-90",
             FOCUS,
           )}
         >
@@ -384,7 +435,7 @@ function Demo({ slide }: { slide: DemoSlide }) {
             unoptimized
             loading="eager"
             onError={() => setFailedSrc(image.src)}
-            className="h-auto max-h-[55cqh] w-auto max-w-full rounded-lg border [@container_(min-aspect-ratio:1/1)]:max-h-[calc(100cqh-var(--u)*5.5-max(5rem,var(--u)*8))]"
+            className="h-auto max-h-[55cqh] w-auto max-w-full rounded-lg border [@container_(min-aspect-ratio:1/1)]:max-h-[calc(100cqh-var(--u)*6.2-max(5rem,var(--u)*8))]"
           />
         </div>
       )}
@@ -399,19 +450,23 @@ function Impact({ slide }: { slide: ImpactSlide }) {
         <Title
           as="p"
           text={slide.before}
-          scale={0.66}
-          className="font-medium text-muted-foreground"
+          scale={0.78}
+          className="text-muted-foreground"
           columnClass="[@container_(min-aspect-ratio:1/1)]:[--column:39cqw]"
         />
       </div>
       <div
         className={cn(
           FRAME,
-          "flex flex-col justify-between gap-[calc(var(--u)*4)] bg-primary text-primary-foreground [@container_(min-aspect-ratio:1/1)]:pl-[calc(var(--u)*4)]",
+          "flex flex-col justify-between gap-[calc(var(--u)*4)] bg-brand text-brand-foreground [@container_(min-aspect-ratio:1/1)]:pl-[calc(var(--u)*4)]",
         )}
       >
-        <Title text={slide.after} scale={0.66} columnClass="[@container_(min-aspect-ratio:1/1)]:[--column:39cqw]" />
-        {slide.evidence && <p className={SMALL}>{slide.evidence}</p>}
+        <Title text={slide.after} scale={0.78} columnClass="[@container_(min-aspect-ratio:1/1)]:[--column:39cqw]" />
+        {slide.evidence && (
+          <p data-rise className={cn(SMALL, "border-t-2 border-current pt-[calc(var(--u)*1.6)] font-medium [--rise:1]")}>
+            {slide.evidence}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -419,15 +474,40 @@ function Impact({ slide }: { slide: ImpactSlide }) {
 
 function Next({ slide }: { slide: NextSlide }) {
   return (
-    <div className={cn(FRAME, "flex min-h-full flex-col justify-between gap-[calc(var(--u)*4)]")}>
+    <div className={cn(FRAME, "flex min-h-full flex-col justify-between gap-[calc(var(--u)*3)]")}>
       <Title text={slide.title} />
-      <div className="flex flex-col gap-[calc(var(--u)*2.5)] [@container_(min-aspect-ratio:1/1)]:flex-row [@container_(min-aspect-ratio:1/1)]:items-end [@container_(min-aspect-ratio:1/1)]:justify-between [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]">
-        <p className={cn(BODY, "max-w-[calc(var(--u)*48)]")}>{slide.ask}</p>
+      <div className="flex flex-col gap-[calc(var(--u)*2.6)]">
+        <p
+          data-rise
+          className="max-w-[calc(var(--u)*76)] text-[length:max(1.05rem,calc(var(--u)*2.6))] leading-[1.28] text-pretty [--rise:1] [overflow-wrap:anywhere]"
+        >
+          {slide.ask}
+        </p>
         {slide.contact && (
-          // Un enlace por renglón y algo más pequeño que el cuerpo, para que una dirección larga no se parta.
-          <p className="text-[length:max(1rem,calc(var(--u)*2.3))] leading-[1.4] font-semibold whitespace-pre-line [overflow-wrap:anywhere] [@container_(min-aspect-ratio:1/1)]:max-w-[calc(var(--u)*46)] [@container_(min-aspect-ratio:1/1)]:shrink-0 [@container_(min-aspect-ratio:1/1)]:text-right">
-            {slide.contact}
-          </p>
+          // Un enlace por renglón, bajo una raya: se queda en pantalla durante las preguntas.
+          <ul
+            data-rise
+            className="flex flex-col gap-[0.35em] border-t-2 border-current pt-[calc(var(--u)*1.8)] text-[length:max(1rem,calc(var(--u)*2.3))] leading-[1.3] font-semibold [--rise:2] [overflow-wrap:anywhere]"
+          >
+            {slide.contact.split("\n").map((line) => (
+              <li key={line} className="flex items-start gap-[0.5em]">
+                <ArrowUpRight aria-hidden className="mt-[0.1em] size-[1.1em] shrink-0 text-brand" />
+                {line.startsWith("http") ? (
+                  <a
+                    href={line}
+                    target="_blank"
+                    rel="noopener"
+                    onMouseDown={keepFocus}
+                    className={cn("min-w-0 rounded-sm hover:underline", FOCUS)}
+                  >
+                    {line}
+                  </a>
+                ) : (
+                  <span className="min-w-0">{line}</span>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     </div>
@@ -450,9 +530,10 @@ function Title({
 }) {
   return (
     <Tag
+      data-rise
       style={titleSize(text, scale)}
       className={cn(
-        "font-heading leading-[1.04] font-bold tracking-[-0.025em] text-balance [--column:86cqw] [overflow-wrap:anywhere]",
+        "font-display leading-[0.9] font-normal text-balance [--column:86cqw] [overflow-wrap:anywhere]",
         columnClass,
         className,
       )}
@@ -465,14 +546,15 @@ function Title({
 /**
  * Letra tan grande como permitan el largo del texto y su palabra más larga, para
  * que un título escrito con prisa no se corte ni se parta a mitad de palabra.
+ * Bebas Neue es condensada: cada letra ocupa cerca de 0,45 veces el tamaño.
  */
 function titleSize(text: string, scale: number): CSSProperties {
   const longestWord = Math.max(...text.split(/\s+/).map((word) => word.length), 1);
   const units =
-    text.length <= 12 ? 13 : text.length <= 30 ? 9.8 : text.length <= 60 ? 7.4 : text.length <= 90 ? 6.2 : 5;
+    text.length <= 12 ? 18 : text.length <= 30 ? 11.5 : text.length <= 60 ? 8.6 : text.length <= 90 ? 7.2 : 5.8;
 
   return {
-    fontSize: `min(calc(var(--u) * ${units * scale}), calc(var(--column) / ${longestWord * 0.62}))`,
+    fontSize: `min(calc(var(--u) * ${units * scale}), calc(var(--column) / ${longestWord * 0.5}))`,
   };
 }
 

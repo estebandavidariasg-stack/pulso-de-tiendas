@@ -21,7 +21,7 @@ type DaysTableProps = {
 /** Los mismos datos de las gráficas, en tabla: un renglón por día. */
 export function DaysTable({ day, onSelect }: DaysTableProps) {
   return (
-    <Panel id="days-title" title="Resumen por día">
+    <Panel id="days-title" kicker="05 · Los datos" title="Resumen por día">
       <Table>
         <TableCaption className="sr-only">Tiendas visibles por día</TableCaption>
         <TableHeader>
@@ -49,7 +49,7 @@ export function DaysTable({ day, onSelect }: DaysTableProps) {
                 <TableCell className="text-right tabular-nums">{formatClock(item.maxAt)}</TableCell>
                 <TableCell className="text-right tabular-nums">
                   {item.incidents > 0 ? (
-                    <Badge variant="destructive">{item.incidents}</Badge>
+                    <Badge className="bg-foreground text-background">{item.incidents}</Badge>
                   ) : (
                     <span className="text-muted-foreground">0</span>
                   )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import {
   Area,
   CartesianGrid,
@@ -110,6 +111,12 @@ type TimelineChartProps = {
 
 /** Gráfica principal: tiendas visibles en el tiempo, con las caídas marcadas. */
 export function TimelineChart({ day, incidents }: TimelineChartProps) {
+  // La línea se dibuja al entrar y al cambiar de día, salvo que el sistema pida menos movimiento.
+  const draw = {
+    isAnimationActive: !useReducedMotion(),
+    animationDuration: 500,
+    animationEasing: "ease-out",
+  } as const;
   const stepMinutes = day ? dataset.meta.bucketMinutes : PERIOD_STEP_MINUTES;
   const stepMs = stepMinutes * MINUTE;
   const series = day ? seriesFor(day) : downsample(seriesFor(null), stepMs);
@@ -132,6 +139,7 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
   return (
     <Panel
       id="timeline-title"
+      kicker="01 · Evolución"
       title="Tiendas visibles en el tiempo"
       description={
         day
@@ -149,7 +157,7 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
             : "Tiendas visibles en todo el periodo"
         }
       >
-        <ComposedChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <ComposedChart data={points} margin={{ top: 20, right: 8, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="t"
@@ -188,8 +196,8 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
               key={incident.id}
               x1={incident.start}
               x2={incident.end}
-              fill="var(--destructive)"
-              fillOpacity={0.18}
+              fill="var(--ink)"
+              fillOpacity={0.14}
               stroke="none"
             />
           ))}
@@ -198,30 +206,40 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
             <ReferenceLine
               key={incident.id}
               x={incident.start}
-              stroke="var(--destructive)"
+              stroke="var(--ink)"
               strokeWidth={1.5}
               strokeDasharray="4 3"
+              label={{
+                value: "CAÍDA",
+                position: "top",
+                fill: "var(--ink)",
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+              }}
             />
           ))}
 
           {day ? (
             <>
               <Area
+                key={`range-${day}`}
                 dataKey="range"
                 type="linear"
                 fill="var(--color-avg)"
                 fillOpacity={0.25}
                 stroke="none"
-                isAnimationActive={false}
                 activeDot={false}
+                {...draw}
               />
               <Line
+                key={`avg-${day}`}
                 dataKey="avg"
                 type="linear"
                 stroke="var(--color-avg)"
                 strokeWidth={2}
                 dot={false}
-                isAnimationActive={false}
+                {...draw}
               />
             </>
           ) : (
@@ -232,7 +250,7 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
               strokeWidth={1.5}
               fill="var(--color-avg)"
               fillOpacity={0.12}
-              isAnimationActive={false}
+              {...draw}
             />
           )}
         </ComposedChart>

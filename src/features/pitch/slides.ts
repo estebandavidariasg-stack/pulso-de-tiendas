@@ -2,7 +2,6 @@
  * ESTE ES EL ÚNICO ARCHIVO DE LA PRESENTACIÓN QUE SE EDITA.
  *
  * Guarda y /pitch se actualiza sola. Los campos con "?" son opcionales.
- * Faltan dos textos entre [corchetes]: los enlaces de la última diapositiva.
  *
  * - Una idea por diapositiva. El resto se dice hablando (docs/guion-presentacion.md).
  * - Los títulos se achican solos si son largos, pero a más de 90 caracteres ya no
@@ -152,6 +151,7 @@ export const slides: Slide[] = [
     type: "next",
     title: "Gracias. ¿Qué quieren revisar?",
     ask: "Puedo abrir el código de cualquier parte: los datos, la regla de caídas, el asistente o el trabajo con la IA.",
-    contact: "[enlace de la app]\n[enlace del repositorio]",
+    contact:
+      "https://pulso-de-tiendas.vercel.app\nhttps://github.com/estebandavidariasg-stack/pulso-de-tiendas",
   },
 ];

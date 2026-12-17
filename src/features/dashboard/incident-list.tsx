@@ -1,6 +1,7 @@
 "use client";
 
 import { ShieldCheckIcon } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import { Area, AreaChart, ReferenceArea, XAxis, YAxis } from "recharts";
 import { EmptyState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
@@ -43,12 +44,13 @@ type IncidentCardProps = {
 };
 
 function IncidentCard({ incident, onSelect }: IncidentCardProps) {
+  const animated = !useReducedMotion();
   const when = `${formatDay(incident.day)}, ${formatClock(incident.start)}`;
   const first = incident.detail[0].t;
   const last = incident.detail[incident.detail.length - 1].t;
 
   return (
-    <li className="py-4 first:pt-0 last:pb-0">
+    <li className="py-5 first:pt-0 last:pb-0">
       <article
         aria-label={`Caída del ${when}`}
         className="grid gap-x-6 gap-y-3 sm:grid-cols-[16rem_minmax(0,1fr)]"
@@ -59,14 +61,14 @@ function IncidentCard({ incident, onSelect }: IncidentCardProps) {
               {when} a {incident.recovered ? formatClock(incident.end) : "sin recuperar"}
             </h3>
             {incident.severity === "alta" ? (
-              <Badge variant="destructive">Severidad alta</Badge>
+              <Badge className="bg-foreground text-background">Severidad alta</Badge>
             ) : (
-              <Badge variant="outline" className="text-warning">
+              <Badge variant="outline" className="border-foreground">
                 Severidad media
               </Badge>
             )}
           </div>
-          <p className="text-2xl font-semibold tracking-tight text-destructive tabular-nums">
+          <p className="font-display text-5xl leading-[0.9] tabular-nums">
             −{formatPercent(incident.dropPct)}
           </p>
           <p className="text-sm tabular-nums">
@@ -110,8 +112,8 @@ function IncidentCard({ incident, onSelect }: IncidentCardProps) {
             <ReferenceArea
               x1={incident.start}
               x2={incident.end}
-              fill="var(--destructive)"
-              fillOpacity={0.18}
+              fill="var(--ink)"
+              fillOpacity={0.14}
               stroke="none"
             />
             <Area
@@ -121,7 +123,9 @@ function IncidentCard({ incident, onSelect }: IncidentCardProps) {
               strokeWidth={1.5}
               fill="var(--color-value)"
               fillOpacity={0.12}
-              isAnimationActive={false}
+              isAnimationActive={animated}
+              animationDuration={450}
+              animationEasing="ease-out"
             />
           </AreaChart>
         </ChartContainer>
@@ -142,6 +146,7 @@ export function IncidentList({ day, incidents, onSelect }: IncidentListProps) {
   return (
     <Panel
       id="incidents-title"
+      kicker="04 · En tinta"
       title="Caídas"
       description="Cada caída con su minuto a minuto, desde 15 minutos antes hasta 15 después."
     >

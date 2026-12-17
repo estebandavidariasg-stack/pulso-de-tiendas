@@ -1,6 +1,57 @@
+"use client";
+
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { dataset } from "@/data/availability";
 import { formatDay } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { EASE } from "./motion";
+
+type ChipProps = {
+  selected: boolean;
+  label: string;
+  /** Nombre accesible, cuando hace falta decir más que el texto. */
+  name?: string;
+  /** Punto que marca un día con caída. */
+  marked?: boolean;
+  onClick: () => void;
+};
+
+function Chip({ selected, label, name, marked, onClick }: ChipProps) {
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      aria-pressed={selected}
+      aria-label={name}
+      className={cn(
+        "relative pointer-coarse:h-10 hover:-translate-y-px",
+        selected &&
+          "border-transparent bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground dark:border-transparent dark:bg-transparent dark:hover:bg-transparent",
+      )}
+      onClick={onClick}
+    >
+      {/* El fondo naranja es un solo elemento que se desliza de un día a otro. */}
+      {selected && (
+        <motion.span
+          layoutId="day-filter-active"
+          aria-hidden
+          className="absolute -inset-px rounded-[inherit] bg-primary"
+          transition={{ duration: 0.3, ease: EASE }}
+        />
+      )}
+      <span className="relative flex items-center gap-1.5">
+        {label}
+        {marked && (
+          <span
+            aria-hidden
+            className={cn("size-1.5 rounded-full", selected ? "bg-primary-foreground" : "bg-foreground")}
+          />
+        )}
+      </span>
+    </Button>
+  );
+}
 
 type DayFilterProps = {
   day: string | null;
@@ -11,41 +62,21 @@ type DayFilterProps = {
 export function DayFilter({ day, onChange }: DayFilterProps) {
   return (
     // En celular la fila se desliza hacia los lados, sin desbordar la página.
-    <div className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
+    <motion.div layoutScroll className="-mx-4 overflow-x-auto px-4 py-1 sm:mx-0 sm:px-0">
       <div role="group" aria-label="Filtrar por día" className="flex w-max gap-1.5 sm:w-auto sm:flex-wrap">
-        <Button
-          size="sm"
-          variant={day === null ? "default" : "outline"}
-          aria-pressed={day === null}
-          className="pointer-coarse:h-10"
-          onClick={() => onChange(null)}
-        >
-          Todo el periodo
-        </Button>
-        {dataset.days.map((item) => {
-          const selected = item.day === day;
-          return (
-            <Button
-              key={item.day}
-              size="sm"
-              variant={selected ? "default" : "outline"}
-              aria-pressed={selected}
-              // El punto solo se ve: el nombre del botón lo dice con palabras.
-              aria-label={item.incidents > 0 ? `${formatDay(item.day)}, con caída` : undefined}
-              className="pointer-coarse:h-10"
-              onClick={() => onChange(item.day)}
-            >
-              {formatDay(item.day)}
-              {item.incidents > 0 && (
-                <span
-                  aria-hidden
-                  className={`size-1.5 rounded-full ${selected ? "bg-primary-foreground" : "bg-destructive"}`}
-                />
-              )}
-            </Button>
-          );
-        })}
+        <Chip selected={day === null} label="Todo el periodo" onClick={() => onChange(null)} />
+        {dataset.days.map((item) => (
+          <Chip
+            key={item.day}
+            selected={item.day === day}
+            label={formatDay(item.day)}
+            // El punto solo se ve: el nombre del botón lo dice con palabras.
+            name={item.incidents > 0 ? `${formatDay(item.day)}, con caída` : undefined}
+            marked={item.incidents > 0}
+            onClick={() => onChange(item.day)}
+          />
+        ))}
       </div>
-    </div>
+    </motion.div>
   );
 }

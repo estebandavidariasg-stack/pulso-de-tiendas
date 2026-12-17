@@ -1,6 +1,9 @@
+"use client";
+
 import { Fragment } from "react";
 import { dataset } from "@/data/availability";
 import { formatCompact, formatDay, formatHour, formatNumber, hourOf } from "@/lib/format";
+import { useCascade } from "./motion";
 import { Panel } from "./panel";
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
@@ -26,13 +29,17 @@ type HeatmapProps = {
 
 /** Mapa de calor: un renglón por día y una columna por hora. Tocar un día lo filtra. */
 export function Heatmap({ day, onSelect }: HeatmapProps) {
+  // Las celdas aparecen en cascada rápida la primera vez que el mapa entra en la pantalla.
+  const grid = useCascade<HTMLDivElement>("[data-cell]");
   return (
     <Panel
       id="heatmap-title"
+      kicker="02 · Patrón"
       title="Mapa de calor: día por hora"
       description="Promedio de tiendas visibles en cada hora. Toca un día para filtrarlo."
     >
       <div
+        ref={grid}
         className="grid items-center gap-px"
         style={{ gridTemplateColumns: "auto repeat(24, minmax(0, 1fr))" }}
       >
@@ -63,7 +70,7 @@ export function Heatmap({ day, onSelect }: HeatmapProps) {
               >
                 {formatDay(item.day)}
                 {item.incidents > 0 && (
-                  <span aria-hidden className="size-1.5 rounded-full bg-destructive" />
+                  <span aria-hidden className="size-1.5 rounded-full bg-foreground" />
                 )}
               </button>
               {HOURS.map((hour) => {
@@ -77,12 +84,13 @@ export function Heatmap({ day, onSelect }: HeatmapProps) {
                 return (
                   <div
                     key={hour}
+                    data-cell
                     role="img"
                     aria-label={text}
                     title={text}
                     style={{ backgroundColor: intensity(avg) }}
-                    className={`h-6 rounded-[2px] transition-opacity ${dimmed ? "opacity-35" : ""} ${
-                      hasIncident ? "ring-2 ring-destructive ring-inset" : ""
+                    className={`h-6 rounded-[2px] transition-opacity hover:outline-2 hover:outline-foreground/60 ${dimmed ? "opacity-35" : ""} ${
+                      hasIncident ? "ring-2 ring-foreground ring-inset" : ""
                     }`}
                   />
                 );
@@ -107,7 +115,7 @@ export function Heatmap({ day, onSelect }: HeatmapProps) {
           {formatCompact(highest)}
         </span>
         <span className="flex items-center gap-1.5">
-          <span aria-hidden className="size-2.5 rounded-[2px] ring-2 ring-destructive ring-inset" />
+          <span aria-hidden className="size-2.5 rounded-[2px] bg-chart-1/60 ring-2 ring-foreground ring-inset" />
           Hora en que empezó una caída
         </span>
         <span>Vacío: sin medición</span>
