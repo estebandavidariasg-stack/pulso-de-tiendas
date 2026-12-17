@@ -204,7 +204,7 @@ export function ChatPanel({ day }: { day: string | null }) {
       <Card
         role="region"
         aria-label="Asistente"
-        className="h-136 gap-0 py-0 lg:h-full lg:min-h-0"
+        className="h-full gap-0 py-0 shadow-2xl"
       >
         <header className="border-b">
           <h2 className="bg-brand px-4 pt-3.5 pb-2.5 font-display text-[2rem] leading-[0.9] tracking-wide text-brand-foreground">

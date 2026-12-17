@@ -33,7 +33,8 @@ test("recorrido de la demo: filtrar el 10 de febrero y preguntar", async ({ page
   await expect(incident).toContainText("1.600.223");
   await expect(incident).toContainText("1 h 16 min");
 
-  // 2. El asistente conoce el filtro y responde con los mismos números.
+  // 2. El asistente vive detrás del botón del bigote; conoce el filtro y responde con los mismos números.
+  await page.getByRole("button", { name: "Abrir asistente" }).click();
   const chat = page.getByRole("region", { name: "Asistente" });
   await expect(chat).toContainText("Viendo: mar 10 feb");
   await chat.getByRole("button", { name: "¿Qué pasó el 10 de febrero?" }).click();
@@ -44,9 +45,13 @@ test("recorrido de la demo: filtrar el 10 de febrero y preguntar", async ({ page
   await expect(conversation).toContainText("Sin IA: calculada con reglas");
   await expect(conversation).toContainText("Consultó:");
 
-  // 3. Volver a todo el periodo y hacer una pregunta escrita.
+  // 3. Cerrar el chat, volver a todo el periodo, abrirlo de nuevo: la conversación sigue ahí.
+  await page.getByRole("button", { name: "Cerrar asistente" }).click();
+  await expect(page.getByRole("region", { name: "Asistente" })).toHaveCount(0);
   await dayFilter(page).getByRole("button", { name: "Todo el periodo" }).click();
   await expect(kpi(page, "Pico")).toContainText("6.198.472");
+  await page.getByRole("button", { name: "Abrir asistente" }).click();
+  await expect(conversation).toContainText("1.600.223");
 
   await chat.getByLabel("Tu pregunta").fill("¿A qué hora hay más tiendas visibles?");
   await chat.getByLabel("Tu pregunta").press("Enter");
@@ -64,6 +69,7 @@ test("un día sin caídas lo dice y permite volver", async ({ page }) => {
 
 test("el asistente dice lo que la muestra no trae", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("button", { name: "Abrir asistente" }).click();
   const chat = page.getByRole("region", { name: "Asistente" });
   await chat.getByLabel("Tu pregunta").fill("¿Qué ciudad tuvo más tiendas?");
   await chat.getByRole("button", { name: "Enviar" }).click();

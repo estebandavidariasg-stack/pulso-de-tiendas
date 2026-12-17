@@ -18,7 +18,7 @@ type IncidentStripProps = {
 export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) {
   if (incidents.length === 0) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 lg:mr-22">
         <p className="text-sm">Sin caídas este día</p>
         <Button variant="outline" size="sm" className="pointer-coarse:h-11" onClick={() => onSelect(null)}>
           Ver todo el periodo
@@ -32,7 +32,8 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
       <h2 id="incidents-title" className="sr-only">
         Caídas detectadas
       </h2>
-      <BentoGrid className="grid gap-3 sm:grid-cols-3">
+      {/* En computador deja libre la esquina del botón del asistente. */}
+      <BentoGrid className="grid gap-3 sm:grid-cols-3 lg:pr-22">
         {incidents.map((incident, index) => (
           <BentoCard key={incident.id} order={index + 7}>
             <article
