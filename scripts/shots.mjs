@@ -1,5 +1,5 @@
 // Capturas de las pantallas en computador y celular, en claro y oscuro.
-// Uso: npm run shots                  → inicio, estilo y pitch
+// Uso: npm run shots                  → inicio y pitch
 //      npm run shots -- pedidos ayuda → /pedidos y /ayuda ("inicio" es /)
 // Necesita la app corriendo. Con SHOTS_URL se apunta a otra dirección.
 import { mkdir } from "node:fs/promises";
@@ -8,7 +8,7 @@ import { chromium } from "@playwright/test";
 const base = process.env.SHOTS_URL ?? "http://localhost:3000";
 const out = "capturas";
 const names = process.argv.slice(2);
-const pages = names.length > 0 ? names : ["inicio", "estilo", "pitch"];
+const pages = names.length > 0 ? names : ["inicio", "pitch"];
 
 const sizes = [
   ["pc", { viewport: { width: 1280, height: 800 } }],

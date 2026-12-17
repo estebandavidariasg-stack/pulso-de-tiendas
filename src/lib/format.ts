@@ -23,7 +23,7 @@ export const formatDate = (iso: string) =>
 
 const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE });
 
-/** Hoy en Colombia, como "2026-12-17". Para pintar en pantalla usa `useToday()`. */
+/** Hoy en Colombia, como "2026-12-17". */
 export const today = () => dayFormat.format(new Date());
 
 export const formatNumber = (value: number) => numberFormat.format(value);
@@ -79,6 +79,9 @@ export const formatCompact = (value: number) => {
 };
 /** 72.1 → "72,1 %" */
 export const formatPercent = (value: number) => `${value.toFixed(1).replace(".", ",")} %`;
-/** 76 → "1 h 16 min"; 7 → "7 min" */
-export const formatDuration = (minutes: number) =>
-  minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
+/** 76 → "1 h 16 min"; 60 → "1 h"; 7 → "7 min" */
+export const formatDuration = (minutes: number) => {
+  if (minutes < 60) return `${minutes} min`;
+  const rest = minutes % 60;
+  return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${Math.floor(minutes / 60)} h`;
+};

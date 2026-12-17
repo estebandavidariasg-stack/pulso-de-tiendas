@@ -424,7 +424,8 @@ function Next({ slide }: { slide: NextSlide }) {
       <div className="flex flex-col gap-[calc(var(--u)*2.5)] [@container_(min-aspect-ratio:1/1)]:flex-row [@container_(min-aspect-ratio:1/1)]:items-end [@container_(min-aspect-ratio:1/1)]:justify-between [@container_(min-aspect-ratio:1/1)]:gap-[calc(var(--u)*6)]">
         <p className={cn(BODY, "max-w-[calc(var(--u)*48)]")}>{slide.ask}</p>
         {slide.contact && (
-          <p className={cn(BODY, "font-semibold [@container_(min-aspect-ratio:1/1)]:max-w-[calc(var(--u)*34)] [@container_(min-aspect-ratio:1/1)]:text-right")}>
+          // Un enlace por renglón y algo más pequeño que el cuerpo, para que una dirección larga no se parta.
+          <p className="text-[length:max(1rem,calc(var(--u)*2.3))] leading-[1.4] font-semibold whitespace-pre-line [overflow-wrap:anywhere] [@container_(min-aspect-ratio:1/1)]:max-w-[calc(var(--u)*46)] [@container_(min-aspect-ratio:1/1)]:shrink-0 [@container_(min-aspect-ratio:1/1)]:text-right">
             {slide.contact}
           </p>
         )}

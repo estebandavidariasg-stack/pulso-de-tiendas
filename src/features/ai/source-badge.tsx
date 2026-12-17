@@ -1,10 +1,12 @@
 import { Badge } from "@/components/ui/badge";
-import type { AskResult } from "@/contracts";
 
-export function SourceBadge({ source }: { source: AskResult["source"] }) {
-  return source === "claude" ? (
-    <Badge variant="secondary">Respuesta de Claude</Badge>
-  ) : (
-    <Badge variant="outline">Respuesta de ejemplo</Badge>
-  );
+const LABELS = {
+  claude: "Respuesta de Claude",
+  local: "Sin IA: calculada con reglas",
+  example: "Respuesta de ejemplo",
+};
+
+/** Dice de dónde salió una respuesta. Toda respuesta que no sea de Claude se marca. */
+export function SourceBadge({ source }: { source: keyof typeof LABELS }) {
+  return <Badge variant={source === "claude" ? "secondary" : "outline"}>{LABELS[source]}</Badge>;
 }

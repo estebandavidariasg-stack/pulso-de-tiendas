@@ -5,46 +5,8 @@ import { z } from "zod";
  * Se acuerdan antes de repartir el trabajo y no se cambian sin avisar.
  */
 
-// Entidad de ejemplo. Mañana se reemplaza por la del reto.
-export const itemStatusSchema = z.enum(["pending", "active", "done"]);
-
-export const itemSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  description: z.string(),
-  status: itemStatusSchema,
-  value: z.number(),
-  createdAt: z.iso.datetime(),
-});
-
-export type ItemStatus = z.infer<typeof itemStatusSchema>;
-export type Item = z.infer<typeof itemSchema>;
-
-// IA
+/** Largo máximo de cada mensaje del chat. */
 export const MAX_PROMPT_LENGTH = 4000;
-
-export const askRequestSchema = z.object({
-  prompt: z
-    .string()
-    .trim()
-    .min(1, "Escribe un mensaje antes de enviar.")
-    .max(
-      MAX_PROMPT_LENGTH,
-      `El mensaje es demasiado largo. El máximo son ${MAX_PROMPT_LENGTH} caracteres.`,
-    ),
-  /** Instrucciones de contexto para la IA. */
-  system: z.string().max(MAX_PROMPT_LENGTH).optional(),
-  /** Elige qué respuesta de ejemplo usar cuando no hay IA disponible. */
-  topic: z.string().optional(),
-  /** Respuesta de ejemplo armada con los datos de la pantalla. Se usa en vez de la del tema. */
-  fallback: z.string().trim().min(1).max(MAX_PROMPT_LENGTH).optional(),
-});
-
-export type AskRequest = z.infer<typeof askRequestSchema>;
-
-export type AskResult =
-  | { text: string; source: "claude" }
-  | { text: string; source: "example"; reason: "no_key" | "error" | "timeout" };
 
 // ───────────────────────── Disponibilidad de tiendas (reto Rappi) ─────────────────────────
 // Todos los instantes (`t`, `start`, `end`, `maxAt`...) son milisegundos UTC.

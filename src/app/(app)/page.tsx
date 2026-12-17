@@ -1,13 +1,6 @@
-import { AssistantPanel } from "@/features/items/assistant-panel";
-import { ItemsPanel } from "@/features/items/items-panel";
+import { DashboardShell } from "@/features/dashboard/dashboard-shell";
 
-// Pantalla de ejemplo: muestra el patrón completo (datos, formulario, IA).
-// Mañana se reemplaza por la pantalla principal de la idea.
+// Pantalla principal: el tablero de disponibilidad de tiendas con el chat sobre los datos.
 export default function HomePage() {
-  return (
-    <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <ItemsPanel />
-      <AssistantPanel />
-    </div>
-  );
+  return <DashboardShell />;
 }

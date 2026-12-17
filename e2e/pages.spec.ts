@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 // Agrega aquí cada pantalla nueva.
-const pages = ["/", "/estilo", "/pitch"];
+const pages = ["/", "/pitch"];
 
 for (const path of pages) {
   test(`${path} carga sin errores, desbordes ni recursos externos`, async ({ page, baseURL }) => {
@@ -26,17 +26,6 @@ for (const path of pages) {
     expect(external).toEqual([]);
   });
 }
-
-test("un título larguísimo no rompe la pantalla", async ({ page }) => {
-  await page.goto("/");
-  await page.getByLabel("Título").fill("palabra".repeat(17) + "x");
-  await page.getByRole("button", { name: "Agregar" }).click();
-  await expect(page.getByRole("heading", { name: /^palabrapalabra/ })).toBeVisible();
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-});
 
 test("la presentación recuerda la diapositiva y no se pasa del final", async ({ page }) => {
   await page.goto("/pitch#3");
