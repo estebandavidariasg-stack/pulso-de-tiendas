@@ -22,9 +22,8 @@ import {
   formatDayLong,
   formatNumber,
 } from "@/lib/format";
-import { MethodNote } from "./method-note";
 import { useChartDraw } from "./motion";
-import { Legend, Panel, TooltipBox } from "./panel";
+import { Legend, TooltipBox } from "./panel";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -134,17 +133,10 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
   if (gaps.length > 0) legend.push({ label: "Sin medición", swatch: "gap" });
 
   return (
-    <Panel
-      id="timeline-title"
-      title="Tiendas visibles en el tiempo"
-      description={
-        day ? `El ${formatDayLong(day)}, cada ${stepMinutes} minutos.` : "Los 11 días del periodo."
-      }
-      action={<MethodNote />}
-    >
+    <div className="flex h-full min-h-0 flex-col gap-2">
       <ChartContainer
         config={config}
-        className="aspect-auto h-56 w-full sm:h-60"
+        className="aspect-auto min-h-52 w-full flex-1"
         role="img"
         aria-label={
           day
@@ -251,6 +243,6 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
         </ComposedChart>
       </ChartContainer>
       <Legend items={legend} />
-    </Panel>
+    </div>
   );
 }

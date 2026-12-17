@@ -17,10 +17,11 @@ type DaysTableProps = {
   onSelect: (day: string | null) => void;
 };
 
-/** Pestaña "Datos": los mismos datos de las gráficas, en tabla. Un renglón por día. */
+/** Vista "Por día": los mismos datos de las gráficas, en tabla. Un renglón por día. */
 export function DaysTable({ day, onSelect }: DaysTableProps) {
   return (
-    <div className="space-y-3">
+    <div className="flex h-full min-h-0 flex-col gap-2">
+      <div className="min-h-0 flex-1 overflow-auto">
       <Table>
         <TableCaption className="sr-only">Tiendas visibles por día</TableCaption>
         <TableHeader>
@@ -72,6 +73,7 @@ export function DaysTable({ day, onSelect }: DaysTableProps) {
           })}
         </TableBody>
       </Table>
+      </div>
       {/* Fuera de la tabla: en celular la tabla se desliza y esta nota debe leerse completa. */}
       <p className="text-xs text-muted-foreground">
         Los datos terminan el {formatDateTime(dataset.meta.to)}: ese día está incompleto.

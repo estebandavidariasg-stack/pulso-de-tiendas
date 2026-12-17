@@ -1,43 +1,6 @@
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-/** Tarjeta del tablero: mismo borde y mismo espacio en la gráfica principal y en las pestañas. */
+/** Tarjeta del tablero: mismo borde y mismo espacio en todas. */
 export const PANEL_CARD =
   "rounded-lg border ring-0 [--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(5)]";
-
-type PanelProps = {
-  /** Identificador del título: la sección se anuncia con ese nombre. */
-  id: string;
-  title: string;
-  description?: React.ReactNode;
-  /** Botón discreto a la derecha del título. */
-  action?: React.ReactNode;
-  children: React.ReactNode;
-};
-
-/** Sección con título grande y una bajada de una línea. */
-export function Panel({ id, title, description, action, children }: PanelProps) {
-  return (
-    <section aria-labelledby={id} className="min-w-0">
-      <Card className={`gap-3 ${PANEL_CARD}`}>
-        <CardHeader className="gap-0.5">
-          <CardTitle className="font-display text-3xl leading-none font-normal tracking-wide">
-            <h2 id={id}>{title}</h2>
-          </CardTitle>
-          {description && <CardDescription>{description}</CardDescription>}
-          {action && <CardAction>{action}</CardAction>}
-        </CardHeader>
-        <CardContent className="space-y-3">{children}</CardContent>
-      </Card>
-    </section>
-  );
-}
 
 type TooltipBoxProps = {
   title: string;

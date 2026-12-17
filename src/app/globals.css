@@ -170,6 +170,61 @@
   }
 }
 
+/*
+ * Tarjetas bento (src/features/dashboard/bento.tsx).
+ * Con ratón: el borde y una luz suave en naranja siguen al cursor. En el celular: la onda al tocar.
+ */
+@media (hover: hover) {
+  .bento-card::before,
+  .bento-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .bento-card::before {
+    padding: 1.5px;
+    background: radial-gradient(
+      220px circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in oklch, var(--brand) 90%, transparent),
+      transparent 70%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  .bento-card::after {
+    background: radial-gradient(
+      260px circle at var(--mx, -999px) var(--my, -999px),
+      color-mix(in oklch, var(--brand) 10%, transparent),
+      transparent 70%
+    );
+  }
+  .bento-grid:hover .bento-card::before,
+  .bento-grid:hover .bento-card::after {
+    opacity: 1;
+  }
+}
+
+.bento-wave {
+  z-index: 2;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklch, var(--brand) 32%, transparent) 0%,
+    color-mix(in oklch, var(--brand) 16%, transparent) 40%,
+    transparent 70%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,

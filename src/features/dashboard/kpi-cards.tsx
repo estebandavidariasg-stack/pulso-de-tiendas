@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { RangeSummary } from "@/contracts";
 import {
@@ -11,7 +10,8 @@ import {
   formatPercent,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { CountUp, enter } from "./motion";
+import { BentoCard, BentoGrid } from "./bento";
+import { CountUp } from "./motion";
 
 /** Los cuatro indicadores del filtro actual. Las cifras cuentan hasta su nuevo valor al filtrar. */
 export function KpiCards({ summary }: { summary: RangeSummary }) {
@@ -52,9 +52,9 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
   ];
 
   return (
-    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+    <BentoGrid className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       {cards.map((card, index) => (
-        <motion.div key={card.label} {...enter(index + 2)}>
+        <BentoCard key={card.label} order={index + 2}>
           <Card
             size="sm"
             role="group"
@@ -86,8 +86,8 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
               </p>
             </CardContent>
           </Card>
-        </motion.div>
+        </BentoCard>
       ))}
-    </div>
+    </BentoGrid>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { dataset } from "@/data/availability";
-import { formatDay, formatHour, formatNumber } from "@/lib/format";
+import { formatHour, formatNumber } from "@/lib/format";
 import { ActivityRibbon } from "./activity-ribbon";
 
-/** Pestaña "Ritmo": promedio de cada hora del día. Con un día filtrado, las horas de ese día. */
+/** Vista "Por hora": promedio de cada hora del día. Con un día filtrado, las horas de ese día. */
 export function HourlyProfile({ day }: { day: string | null }) {
   const data = Array.from({ length: 24 }, (_, hour) => {
     const source = day
@@ -19,12 +19,7 @@ export function HourlyProfile({ day }: { day: string | null }) {
   );
 
   return (
-    <div className="space-y-3">
-      <p className="text-muted-foreground">
-        {day
-          ? `Promedio de cada hora del ${formatDay(day)}. Pasa por la cinta para ver cada hora.`
-          : "Promedio de cada hora en los 11 días. Pasa por la cinta para ver cada hora."}
-      </p>
+    <div className="flex h-full flex-col justify-center gap-3">
       {/* La `key` reinicia la cinta en la hora más fuerte al cambiar el filtro. */}
       <ActivityRibbon
         key={day ?? "periodo"}

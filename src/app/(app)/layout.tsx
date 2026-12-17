@@ -8,7 +8,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <Suspense fallback={<div className="h-14 border-b bg-card" />}>
         <AppHeader />
       </Suspense>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6">
         {children}
       </main>
     </>
