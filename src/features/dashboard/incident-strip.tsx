@@ -84,6 +84,56 @@ function DropShape({ incident }: { incident: Incident }) {
   );
 }
 
+/** Con más caídas que esto, las tarjetas no caben: se pasa a una lista ordenada por costo. */
+const LIST_FROM = 3;
+
+/** Lista compacta: una fila por caída, de la más cara a la más barata, con su mini curva. */
+function IncidentList({ incidents, day, onSelect }: IncidentStripProps) {
+  const sorted = [...incidents].sort((a, b) => lostStoreHours(b) - lostStoreHours(a));
+  return (
+    <ul className="h-full space-y-1.5 overflow-y-auto pr-1">
+      {sorted.map((incident) => {
+        const tone = TONE[incident.severity];
+        return (
+          <li key={incident.id}>
+            <article
+              aria-label={`Caída del ${formatDateTime(incident.start)}`}
+              className="grid grid-cols-[auto_minmax(0,1fr)_5rem_auto_auto] items-center gap-3 rounded-lg bg-card px-3 py-1.5 text-card-foreground shadow-sm"
+            >
+              <span aria-hidden className={cn("size-2 rounded-full bg-current", tone.mark)} />
+              <h3 className="truncate text-xs font-semibold tabular-nums">
+                {formatDay(incident.day)} · {formatClock(incident.start)}
+                <span className="sr-only">, severidad {incident.severity}</span>
+              </h3>
+              <div className={cn("h-6", tone.mark)}>
+                <DropShape incident={incident} />
+              </div>
+              <p className="text-right text-xs tabular-nums">
+                <span className="font-semibold">−{formatPercent(incident.dropPct)}</span>{" "}
+                <span className="text-muted-foreground">≈ {formatAmount(lostStoreHours(incident))} h-tienda</span>
+              </p>
+              {incident.day !== day ? (
+                <Button
+                  variant="ghost"
+                  size="icon-xs"
+                  aria-label="Ver ese día"
+                  title="Ver ese día"
+                  className="pointer-coarse:size-11"
+                  onClick={() => onSelect(incident.day)}
+                >
+                  <ArrowUpRightIcon aria-hidden />
+                </Button>
+              ) : (
+                <span />
+              )}
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 type IncidentStripProps = {
   day: string | null;
   /** Caídas del filtro actual. */
@@ -102,17 +152,19 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
     <Quadrant id="incidents-title" title="Caídas" caption="Minuto a minuto y su costo en horas-tienda" tone="summary">
       {incidents.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 py-4 text-center">
-          <span className="grid size-10 place-items-center rounded-full bg-status-ok/25 text-status-ok">
+          <span className="grid size-10 place-items-center rounded-full bg-status-ok/15 text-success">
             <CheckIcon aria-hidden className="size-5" />
           </span>
           <div className="space-y-0.5">
             <p className="text-sm font-medium">Sin caídas este día</p>
-            <p className="text-xs text-white/70">Las tiendas se mantuvieron visibles todo el día.</p>
+            <p className="text-xs text-muted-foreground">Las tiendas se mantuvieron visibles todo el día.</p>
           </div>
           <Button variant="outline" size="sm" className="pointer-coarse:h-11" onClick={() => onSelect(null)}>
             Ver todo el periodo
           </Button>
         </div>
+      ) : incidents.length > LIST_FROM ? (
+        <IncidentList incidents={incidents} day={day} onSelect={onSelect} />
       ) : (
         <BentoGrid className="grid gap-3 sm:h-full sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
           {incidents.map((incident, index) => {

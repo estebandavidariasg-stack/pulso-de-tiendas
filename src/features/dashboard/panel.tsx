@@ -13,7 +13,7 @@ type QuadrantProps = {
   caption?: string;
   /** Botón discreto a la derecha del título. */
   action?: React.ReactNode;
-  /** "summary": fondo de resumen con degradado y texto claro, como los indicadores. */
+  /** "summary": fondo cálido suave para las piezas de resumen. */
   tone?: "summary";
   className?: string;
   children: React.ReactNode;
@@ -23,13 +23,13 @@ type QuadrantProps = {
 export function Quadrant({ id, title, caption, action, tone, className, children }: QuadrantProps) {
   return (
     <section aria-labelledby={id} className={cn("flex min-h-0 min-w-0 flex-col", className)}>
-      <Card className={cn(`h-full min-h-0 gap-2 py-4 ${PANEL_CARD}`, tone === "summary" && "border-transparent bg-summary text-white")}>
+      <Card className={cn(`h-full min-h-0 gap-2 py-4 ${PANEL_CARD}`, tone === "summary" && "border-transparent bg-accent/70")}>
         <div className="flex min-h-8 items-start justify-between gap-3 px-(--card-spacing)">
           <div className="min-w-0">
             <h2 id={id} className="font-display text-xl leading-none tracking-wide">
               {title}
             </h2>
-            {caption && <p className={cn("mt-1 text-xs", tone === "summary" ? "text-white/70" : "text-muted-foreground")}>{caption}</p>}
+            {caption && <p className={cn("mt-1 text-xs", "text-muted-foreground")}>{caption}</p>}
           </div>
           {action}
         </div>

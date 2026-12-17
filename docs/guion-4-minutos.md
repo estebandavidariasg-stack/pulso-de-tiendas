@@ -44,3 +44,11 @@ Va con la presentación de Canva "Pulso de tiendas · Presentación" (8 diaposit
 - **Por qué no de noche:** cada día entre las 23:00 y las 00:06 hay cierres programados; contarlos daría una falsa alarma diaria.
 - **Tool use:** a Claude se le describen funciones; él pide una, el servidor la ejecuta y le devuelve el resultado.
 - **Qué hiciste tú y qué la IA:** tú decidiste el enfoque, las reglas, el estilo y qué entraba; la IA exploró, escribió el código y las pruebas, y tú revisaste cada entrega.
+
+## Si preguntan: ¿y con miles de millones de datos?
+
+- **El navegador nunca recibe datos crudos.** Hoy 67.141 mediciones se resumen una vez en intervalos de 5 minutos (un archivo de 103 KB). Con miles de millones se hace lo mismo, pero en una base pensada para eso (por ejemplo ClickHouse o BigQuery) con tablas resumidas por minuto, 5 minutos, hora y día.
+- **El detalle se pide según el zoom.** La gráfica ya cambia de 20 a 5 minutos al acercar; con más datos, cada zoom pediría al servidor solo el tramo visible con la resolución justa. Siempre se pintan unos cientos de puntos, no millones.
+- **Las caídas se detectan al llegar los datos**, con la misma regla (80 % de la mediana de 10 minutos), en un proceso continuo, y se guardan aparte. El tablero y el chat leen esa tabla de caídas.
+- **El chat no cambia:** sus herramientas consultan los resúmenes, no los datos crudos. Por eso la respuesta tarda lo mismo con 67 mil o con mil millones de mediciones.
+- **La interfaz ya aguanta más caídas:** con más de tres, el cuadrante pasa a una lista ordenada por costo que se desliza por dentro.

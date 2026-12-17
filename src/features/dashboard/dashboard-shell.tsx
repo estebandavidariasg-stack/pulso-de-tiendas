@@ -102,9 +102,16 @@ function TitleRow({ day }: { day: string | null }) {
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {scopeLabel(day)}
       </p>
-      <Button variant="outline" size="sm" className="ml-auto pointer-coarse:h-11" onClick={() => downloadSummary(day)}>
+      <Button
+        variant="outline"
+        size="sm"
+        aria-label="Descargar resumen"
+        title="Descargar resumen en CSV"
+        className="ml-auto max-sm:size-10 max-sm:px-0"
+        onClick={() => downloadSummary(day)}
+      >
         <DownloadIcon aria-hidden />
-        Descargar resumen
+        <span className="hidden sm:inline">Descargar resumen</span>
       </Button>
     </motion.header>
   );

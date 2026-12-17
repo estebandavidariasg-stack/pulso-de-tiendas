@@ -44,7 +44,7 @@ function DropBars({ highlight }: { highlight: number | null }) {
             key={item.day}
             className={cn(
               "flex-1 rounded-[1px]",
-              severity === "alta" ? "h-full bg-status-high" : severity === "media" ? "h-2/3 bg-status-medium" : "h-1 bg-status-ok/50",
+              severity === "alta" ? "h-full bg-white" : severity === "media" ? "h-2/3 bg-white/70" : "h-1 bg-white/35",
               highlight !== null && highlight !== index && "opacity-35",
             )}
           />
@@ -58,7 +58,7 @@ function DropBars({ highlight }: { highlight: number | null }) {
 function Versus({ value, reference }: { value: number; reference: number }) {
   const change = (value / reference - 1) * 100;
   return (
-    <span className={cn("font-medium", change >= 0 ? "text-status-ok" : "text-status-high-on-ink")}>
+    <span className="font-semibold text-white">
       {change >= 0 ? "▲" : "▼"} {formatPercent(Math.abs(change))}
       <span className="font-normal text-white/70"> vs. el periodo</span>
     </span>
@@ -126,16 +126,12 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
     },
   ];
 
-  const worst = incidents.some((incident) => incident.severity === "alta")
-    ? "alta"
-    : incidents.length > 0
-      ? "media"
-      : null;
-  const dropTone = worst === "alta" ? "text-status-high-on-ink" : worst === "media" ? "text-status-medium" : "text-status-ok";
+  // Sobre el naranja, la cifra va en blanco; el semáforo queda en las barras y en la explicación.
+  const dropTone = "text-white";
 
   return (
     <TooltipProvider delay={EXPLAIN_DELAY_MS}>
-      <BentoGrid className="grid grid-cols-2 overflow-hidden rounded-lg bg-summary text-white xl:grid-cols-4 [&>*]:border-white/15 max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r">
+      <BentoGrid className="grid grid-cols-2 overflow-hidden rounded-lg bg-primary text-white xl:grid-cols-4 [&>*]:border-white/15 max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r">
         {cards.map((card, index) => (
           <BentoCard key={card.label} order={index + 2} className="rounded-none">
             <Tooltip>
