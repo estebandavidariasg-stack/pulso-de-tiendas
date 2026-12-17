@@ -3,12 +3,14 @@
 Prueba técnica RappiMakers 2026 (AI-Powered Dashboard). Una app web con dos partes:
 
 1. **Tablero** de la disponibilidad histórica de tiendas: indicadores, gráficas, mapa de calor, caídas detectadas, tabla y filtro por día.
-2. **Asistente** que responde preguntas sobre esos mismos datos, con IA (Claude) y consultas calculadas por código.
+2. **Asistente** que responde preguntas sobre esos mismos datos, escritas o por voz, con IA (Claude) y consultas calculadas por código.
+
+![Tablero con la caída del 10 de febrero filtrada y el asistente](docs/img/caida-10-feb.png)
 
 | | |
 |---|---|
-| App | ENLACE_APP |
-| Presentación | ENLACE_APP/pitch |
+| App | https://pulso-de-tiendas.vercel.app |
+| Guion | [docs/guion-4-minutos.md](docs/guion-4-minutos.md) |
 | Autor | Esteban Arias |
 
 ## Los datos
@@ -62,7 +64,8 @@ respuesta en español + "Consultó: …" (las consultas que se hicieron)
 - **Claude Code** (modelo Claude Fable 5.2) como sesión principal: leyó el enunciado, exploró los CSV, propuso el diseño y escribió el procesamiento de datos y los tipos compartidos.
 - **Cuatro agentes en paralelo** (tablero, panel de chat, lógica del chat y presentación), cada uno con su zona de archivos y un contrato de tipos y firmas acordado antes en [src/contracts/index.ts](src/contracts/index.ts).
 - **Reglas para la IA** en [CLAUDE.md](CLAUDE.md) y un plan por minutos en [PLAYBOOK.md](PLAYBOOK.md), preparados la noche anterior junto con la base (Next.js 16, Tailwind, shadcn/ui, Recharts, Vitest y Playwright).
-- **Pruebas automáticas** de la lógica y del recorrido de la demo, como red de seguridad de lo que genera la IA.
+- **Pruebas automáticas** de la lógica (110) y del recorrido de la demo en computador y celular (14), como red de seguridad de lo que genera la IA.
+- **Diseño:** las skills `impeccable` y `ui-ux-pro-max` para simplificar el tablero, y la presentación hecha en Canva a partir de una plantilla, editada con el conector de Canva y con capturas reales de la app.
 
 ## Correrlo
 
