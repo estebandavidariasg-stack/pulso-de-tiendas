@@ -71,12 +71,13 @@ export const SWATCH = {
 
 type LegendProps = {
   items: { label: string; swatch: keyof typeof SWATCH }[];
+  className?: string;
 };
 
 /** Leyenda de una gráfica, en texto. */
-export function Legend({ items }: LegendProps) {
+export function Legend({ items, className }: LegendProps) {
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+    <ul className={cn("flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground", className)}>
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <span aria-hidden className={`shrink-0 ${SWATCH[item.swatch]}`} />

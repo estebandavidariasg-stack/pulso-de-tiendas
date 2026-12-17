@@ -203,11 +203,12 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
     : [];
 
   const legend: React.ComponentProps<typeof Legend>["items"] = [
-    { label: `Promedio cada ${stepMinutes} min`, swatch: "line" },
+    { label: `Cada ${stepMinutes} min`, swatch: "line" },
   ];
-  if (day) legend.push({ label: "Entre el mínimo y el máximo", swatch: "band" });
-  if (hasPrev) legend.push({ label: `Mismo día, semana anterior (${formatDay(prevDay)})`, swatch: "prev" });
-  legend.push({ label: "Caída detectada", swatch: "drop" });
+  if (day) legend.push({ label: "Mínimo y máximo", swatch: "band" });
+  // El mismo día de la semana, siete días antes.
+  if (hasPrev) legend.push({ label: "Semana anterior", swatch: "prev" });
+  legend.push({ label: "Caída", swatch: "drop" });
   if (gaps.length > 0) legend.push({ label: "Sin medición", swatch: "gap" });
 
   return (
@@ -346,20 +347,49 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
         </ComposedChart>
       </ChartContainer>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Legend items={legend} />
-        {/* Lupa: acercar, alejar y volver a todo. */}
-        <div className="flex shrink-0 items-center gap-1">
+      {/* Leyenda a la izquierda y lupa a la derecha. En celular la lupa sube y la leyenda va en dos columnas. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <Legend
+          items={legend}
+          className="order-2 w-full max-sm:grid max-sm:grid-cols-2 sm:order-1 sm:w-auto sm:flex-1"
+        />
+        <div
+          role="group"
+          aria-label="Lupa"
+          className="order-1 ml-auto flex shrink-0 items-center divide-x overflow-hidden rounded-md border bg-card sm:order-2"
+        >
           {zoomed && (
-            <Button variant="ghost" size="xs" className="pointer-coarse:h-11" onClick={() => setView(null)}>
+            <Button
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Ver todo"
+              title="Ver todo"
+              className="rounded-none pointer-coarse:size-10"
+              onClick={() => setView(null)}
+            >
               <RotateCcwIcon aria-hidden />
-              Ver todo
             </Button>
           )}
-          <Button variant="outline" size="icon-xs" aria-label="Alejar" className="pointer-coarse:size-11" disabled={!zoomed} onClick={() => zoomBy(1.6)}>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Alejar"
+            title="Alejar"
+            className="rounded-none pointer-coarse:size-10"
+            disabled={!zoomed}
+            onClick={() => zoomBy(1.6)}
+          >
             <MinusIcon aria-hidden />
           </Button>
-          <Button variant="outline" size="icon-xs" aria-label="Acercar" className="pointer-coarse:size-11" disabled={span <= MIN_SPAN} onClick={() => zoomBy(0.6)}>
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            aria-label="Acercar"
+            title="Acercar"
+            className="rounded-none pointer-coarse:size-10"
+            disabled={span <= MIN_SPAN}
+            onClick={() => zoomBy(0.6)}
+          >
             <PlusIcon aria-hidden />
           </Button>
         </div>
