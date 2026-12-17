@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { MinusIcon, PlusIcon, RotateCcwIcon } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import {
   Area,
-  Brush,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Button } from "@/components/ui/button";
 import { type ChartConfig, ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import type { Incident, SeriesPoint } from "@/contracts";
 import { dataset, seriesFor } from "@/data/availability";
@@ -24,11 +25,17 @@ import {
   formatDayLong,
   formatNumber,
 } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { useChartDraw } from "./motion";
 import { Legend, TooltipBox } from "./panel";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
+/** La lupa no acerca a menos de media hora. */
+const MIN_SPAN = 30 * 60_000;
+/** Márgenes del área de dibujo: el eje Y a la izquierda y un respiro a la derecha. */
+const PLOT_LEFT = 48;
+const PLOT_RIGHT = 8;
 /** En todo el periodo se pinta un punto cada 20 minutos, para que la gráfica sea ligera. */
 const PERIOD_STEP_MINUTES = 20;
 
@@ -115,10 +122,73 @@ type TimelineChartProps = {
 export function TimelineChart({ day, incidents }: TimelineChartProps) {
   // La línea se dibuja al entrar y al cambiar de día.
   const draw = useChartDraw();
-  const stepMinutes = day ? dataset.meta.bucketMinutes : PERIOD_STEP_MINUTES;
+  const fullSeries = day ? seriesFor(day) : seriesFor(null);
+  const fullRange: [number, number] = [fullSeries[0].t, fullSeries[fullSeries.length - 1].t];
+
+  // Lupa: la rueda acerca o aleja alrededor del cursor y arrastrar mueve el tramo de lado a lado.
+  // `view` es el tramo visible; `null` es todo.
+  const [view, setView] = useState<[number, number] | null>(null);
+  const [x0, x1] = view ?? fullRange;
+  const span = x1 - x0;
+  const zoomed = view !== null;
+
+  // Con poco tramo a la vista, se pasa a la serie de 5 minutos: hay más detalle que mostrar.
+  const detailed = day !== null || span < 3 * 24 * HOUR;
+  const stepMinutes = detailed ? dataset.meta.bucketMinutes : PERIOD_STEP_MINUTES;
   const stepMs = stepMinutes * MINUTE;
-  const series = day ? seriesFor(day) : downsample(seriesFor(null), stepMs);
+  const series = detailed ? fullSeries : downsample(fullSeries, stepMs);
   const points = withBreaks(series, stepMs);
+  const showClock = day !== null || span < 2 * 24 * HOUR;
+  // Con zoom de varios días, cada marca dice día y hora para que no se repita "dom 8, dom 8".
+  const tickLabel = showClock ? formatClock : zoomed ? (t: number) => `${shortDay(t)} ${formatClock(t)}` : shortDay;
+
+  const zoomTo = (nextSpan: number, anchor: number, anchorRatio: number) => {
+    const fullSpan = fullRange[1] - fullRange[0];
+    const clamped = Math.min(fullSpan, Math.max(MIN_SPAN, nextSpan));
+    if (clamped >= fullSpan) return setView(null);
+    let start = anchor - clamped * anchorRatio;
+    start = Math.min(Math.max(start, fullRange[0]), fullRange[1] - clamped);
+    setView([start, start + clamped]);
+  };
+  const zoomBy = (factor: number) => zoomTo(span * factor, x0 + span / 2, 0.5);
+
+  // La rueda necesita un escuchador no pasivo para que no mueva la página mientras se acerca.
+  const areaRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef({ x0, span, zoomTo });
+  useEffect(() => {
+    viewRef.current = { x0, span, zoomTo };
+  });
+  useEffect(() => {
+    const area = areaRef.current;
+    if (!area) return;
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const { x0: start, span: width, zoomTo: zoom } = viewRef.current;
+      const rect = area.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left - PLOT_LEFT) / (rect.width - PLOT_LEFT - PLOT_RIGHT)));
+      zoom(width * (event.deltaY > 0 ? 1.25 : 0.8), start + width * ratio, ratio);
+    };
+    area.addEventListener("wheel", onWheel, { passive: false });
+    return () => area.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const drag = useRef<{ x: number; start: number } | null>(null);
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!zoomed) return;
+    drag.current = { x: event.clientX, start: x0 };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag.current || !areaRef.current) return;
+    const width = areaRef.current.getBoundingClientRect().width - PLOT_LEFT - PLOT_RIGHT;
+    const shift = ((drag.current.x - event.clientX) / width) * span;
+    const start = Math.min(Math.max(drag.current.start + shift, fullRange[0]), fullRange[1] - span);
+    setView([start, start + span]);
+  };
+  const endDrag = () => {
+    drag.current = null;
+  };
+
   // Huecos sin medición que no son los de la madrugada. Solo con un día filtrado, y solo los que
   // duran al menos un intervalo: uno más corto no alcanza a cortar la línea.
   const gaps = day
@@ -126,12 +196,6 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
         (gap) => !gap.nightly && gap.minutes >= stepMinutes && dayKey(gap.start) === day,
       )
     : [];
-
-  // Zoom: la barra de abajo elige el tramo visible. Con zoom, el eje se ajusta solo.
-  const [range, setRange] = useState<{ start: number; end: number } | null>(null);
-  const zoomed = range !== null && (range.start > 0 || range.end < points.length - 1);
-  const visibleSpan = zoomed ? points[range.end].t - points[range.start].t : Infinity;
-  const showClock = day !== null || visibleSpan < 2 * 24 * HOUR;
 
   const legend: React.ComponentProps<typeof Legend>["items"] = [
     { label: `Promedio cada ${stepMinutes} min`, swatch: "line" },
@@ -142,6 +206,14 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2">
+      <div
+        ref={areaRef}
+        className={cn("flex min-h-0 flex-1 touch-pan-y flex-col", zoomed && "cursor-grab active:cursor-grabbing")}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
       <ChartContainer
         config={config}
         className="aspect-auto min-h-40 w-full flex-1"
@@ -152,15 +224,16 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
             : "Tiendas visibles en todo el periodo"
         }
       >
-        <ComposedChart data={points} margin={{ top: 20, right: 8, bottom: 0, left: 0 }}>
+        <ComposedChart data={points.filter((point) => point.t >= x0 - stepMs && point.t <= x1 + stepMs)} margin={{ top: 20, right: PLOT_RIGHT, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} />
           <XAxis
             dataKey="t"
             type="number"
             scale="time"
-            domain={["dataMin", "dataMax"]}
+            domain={[x0, x1]}
+            allowDataOverflow
             ticks={zoomed ? undefined : xTicks(day)}
-            tickFormatter={showClock ? formatClock : shortDay}
+            tickFormatter={tickLabel}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
@@ -175,17 +248,6 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
             ticks={Y_TICKS}
           />
           <ChartTooltip content={<TimelineTooltip showRange={day !== null} />} />
-          <Brush
-            dataKey="t"
-            height={20}
-            travellerWidth={8}
-            stroke="var(--color-avg)"
-            fill="var(--card)"
-            tickFormatter={showClock ? formatClock : shortDay}
-            onChange={({ startIndex, endIndex }) => {
-              if (startIndex !== undefined && endIndex !== undefined) setRange({ start: startIndex, end: endIndex });
-            }}
-          />
 
           {gaps.map((gap) => (
             <ReferenceArea
@@ -195,6 +257,7 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
               fill="var(--muted-foreground)"
               fillOpacity={0.15}
               stroke="none"
+              ifOverflow="hidden"
             />
           ))}
           {incidents.map((incident) => (
@@ -205,6 +268,7 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
               fill="var(--ink)"
               fillOpacity={0.14}
               stroke="none"
+              ifOverflow="hidden"
             />
           ))}
           {/* En 11 días una caída de minutos es más angosta que un píxel: la línea la hace visible. */}
@@ -261,7 +325,25 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
           )}
         </ComposedChart>
       </ChartContainer>
-      <Legend items={legend} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Legend items={legend} />
+        {/* Lupa: acercar, alejar y volver a todo. */}
+        <div className="flex shrink-0 items-center gap-1">
+          {zoomed && (
+            <Button variant="ghost" size="xs" className="pointer-coarse:h-11" onClick={() => setView(null)}>
+              <RotateCcwIcon aria-hidden />
+              Ver todo
+            </Button>
+          )}
+          <Button variant="outline" size="icon-xs" aria-label="Alejar" className="pointer-coarse:size-11" disabled={!zoomed} onClick={() => zoomBy(1.6)}>
+            <MinusIcon aria-hidden />
+          </Button>
+          <Button variant="outline" size="icon-xs" aria-label="Acercar" className="pointer-coarse:size-11" disabled={span <= MIN_SPAN} onClick={() => zoomBy(0.6)}>
+            <PlusIcon aria-hidden />
+          </Button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -70,13 +70,15 @@ export function ChatLauncher({ day }: { day: string | null }) {
         {hint && !open && (
           <motion.p
             aria-hidden="true"
-            className="fixed right-4 bottom-23 z-50 rounded-full bg-ink px-3 py-1.5 text-sm whitespace-nowrap text-background shadow-lg sm:right-6 sm:bottom-25"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={SPRING}
+            className="fixed right-4 bottom-23 z-50 origin-bottom-right rounded-2xl rounded-br-sm border bg-card px-3.5 py-2 text-sm whitespace-nowrap text-foreground shadow-lg sm:right-6 sm:bottom-25"
+            initial={{ opacity: 0, scale: 0.85, y: 6 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 6 }}
+            transition={{ type: "spring", stiffness: 420, damping: 24 }}
           >
-            Pregúntale a los datos
+            Haz una <span className="font-semibold text-primary">Rappiconsulta</span>
+            {/* La colita del globo apunta al botón. */}
+            <span className="absolute -bottom-1.5 right-5 size-3 rotate-45 border-r border-b bg-card" />
           </motion.p>
         )}
       </AnimatePresence>
