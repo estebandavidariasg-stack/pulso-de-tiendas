@@ -23,7 +23,7 @@ export function HourlyProfile({ day }: { day: string | null }) {
       {/* La `key` reinicia la cinta en la hora más fuerte al cambiar el filtro. */}
       <ActivityRibbon
         key={day ?? "periodo"}
-        label="Tiendas visibles"
+        label={day ? "Tiendas visibles" : "Promedio"}
         unit="tiendas"
         data={data}
         format={formatNumber}

@@ -45,11 +45,19 @@ function DropShape({ incident }: { incident: Incident }) {
   const span = points[points.length - 1].t - first;
   const x = (t: number) => ((t - first) / span) * 100;
   const y = (value: number) => (1 - (value - low) / (high - low)) * 100;
-  const line = points.map((point, index) => `${index ? "L" : "M"}${x(point.t).toFixed(2)},${y(point.value).toFixed(2)}`).join(" ");
+  const line = points
+    .map((point, index) => `${index ? "L" : "M"}${x(point.t).toFixed(2)},${y(point.value).toFixed(2)}`)
+    .join(" ");
 
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="h-full w-full overflow-visible">
-      <rect x={x(incident.start)} y="0" width={x(incident.end) - x(incident.start)} height="100" className="fill-current opacity-10" />
+      <rect
+        x={x(incident.start)}
+        y="0"
+        width={x(incident.end) - x(incident.start)}
+        height="100"
+        className="fill-current opacity-10"
+      />
       <line
         x1="0"
         x2="100"
@@ -84,12 +92,14 @@ type IncidentStripProps = {
 };
 
 /**
- * Cuadrante "Caídas": una tarjeta por caída que se reparte el espacio. Con una sola caída, su curva
- * ocupa todo el cuadrante; sin caídas, un estado tranquilo en verde.
+ * Cuadrante "Caídas". Cada tarjeta se lee de arriba abajo: cuándo, la forma de la caída y cuánto
+ * costó. Con varias caídas van una al lado de otra; con una sola, ocupa el cuadrante y suma el detalle.
  */
 export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) {
+  const single = incidents.length === 1;
+
   return (
-    <Quadrant id="incidents-title" title="Caídas" caption="Minuto a minuto, con su impacto en horas-tienda">
+    <Quadrant id="incidents-title" title="Caídas" caption="Minuto a minuto y su costo en horas-tienda">
       {incidents.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 py-4 text-center">
           <span className="grid size-10 place-items-center rounded-full bg-status-ok/15 text-success">
@@ -104,7 +114,7 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
           </Button>
         </div>
       ) : (
-        <BentoGrid className="grid h-full auto-rows-fr gap-3 sm:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] sm:auto-rows-auto">
+        <BentoGrid className="grid h-full auto-rows-fr gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] sm:auto-rows-auto">
           {incidents.map((incident, index) => {
             const lost = lostStoreHours(incident);
             const tone = TONE[incident.severity];
@@ -112,31 +122,41 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
               <BentoCard key={incident.id} order={index + 7} className="h-full">
                 <article
                   aria-label={`Caída del ${formatDateTime(incident.start)}`}
-                  className="relative flex h-full flex-col gap-1.5 overflow-hidden rounded-lg border bg-card px-3 pt-2.5 pb-3"
+                  className="relative flex h-full flex-col gap-2 overflow-hidden rounded-lg border bg-card px-3 pt-2.5 pb-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-display text-[1.75rem] leading-none tabular-nums">−{formatPercent(incident.dropPct)}</p>
-                    <Badge variant="outline" className={cn("shrink-0", tone.badge)}>
-                      {tone.label}
-                    </Badge>
+                  {/* Cuándo */}
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="flex min-w-0 items-center gap-1.5 text-xs font-semibold tabular-nums">
+                      {/* Con varias tarjetas, la severidad es un punto del semáforo; con una sola, la insignia. */}
+                      {!single && <span aria-hidden className={cn("size-2 shrink-0 rounded-full bg-current", tone.mark)} />}
+                      <span className="truncate">
+                        {formatDay(incident.day)} · {formatClock(incident.start)}
+                        {single && ` a ${formatClock(incident.end)}`}
+                      </span>
+                      {!single && <span className="sr-only">, severidad {incident.severity}</span>}
+                    </h3>
+                    {single && (
+                      <Badge variant="outline" className={cn("shrink-0", tone.badge)}>
+                        {tone.label}
+                      </Badge>
+                    )}
                   </div>
 
-                  <div className={cn("min-h-12 flex-1", tone.mark)}>
+                  {/* La forma */}
+                  <div className={cn("min-h-10 flex-1", tone.mark)}>
                     <DropShape incident={incident} />
                   </div>
 
-                  <div className="space-y-0.5">
-                    <h3 className="text-xs font-semibold tabular-nums">
-                      {formatDay(incident.day)}, {formatClock(incident.start)} a {formatClock(incident.end)}
-                    </h3>
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      De {formatNumber(incident.baseline)} a {formatNumber(incident.lowest)} tiendas en{" "}
-                      {formatDuration(incident.durationMinutes)}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold whitespace-nowrap tabular-nums">≈ {formatAmount(lost)} h-tienda</p>
+                  {/* Cuánto */}
+                  <div className="flex items-end justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-display text-2xl leading-none tabular-nums">
+                        −{formatPercent(incident.dropPct)}
+                      </p>
+                      <p className="mt-1 text-xs font-medium whitespace-nowrap tabular-nums">
+                        ≈ {formatAmount(lost)} h-tienda
+                      </p>
+                    </div>
                     {incident.day !== day && (
                       <Button
                         variant="ghost"
@@ -150,6 +170,18 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
                       </Button>
                     )}
                   </div>
+                  {/* El detalle completo, solo cuando hay espacio: una sola caída en el cuadrante. */}
+                  {single ? (
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      De {formatNumber(incident.baseline)} a {formatNumber(incident.lowest)} tiendas en{" "}
+                      {formatDuration(incident.durationMinutes)}
+                    </p>
+                  ) : (
+                    <p className="sr-only">
+                      De {formatNumber(incident.baseline)} a {formatNumber(incident.lowest)} tiendas en{" "}
+                      {formatDuration(incident.durationMinutes)}
+                    </p>
+                  )}
 
                   {/* La línea del borde inferior: su largo es el peso de la caída en horas-tienda. */}
                   <motion.span

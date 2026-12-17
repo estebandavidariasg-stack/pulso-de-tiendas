@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import {
   Area,
+  Brush,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -125,6 +127,12 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
       )
     : [];
 
+  // Zoom: la barra de abajo elige el tramo visible. Con zoom, el eje se ajusta solo.
+  const [range, setRange] = useState<{ start: number; end: number } | null>(null);
+  const zoomed = range !== null && (range.start > 0 || range.end < points.length - 1);
+  const visibleSpan = zoomed ? points[range.end].t - points[range.start].t : Infinity;
+  const showClock = day !== null || visibleSpan < 2 * 24 * HOUR;
+
   const legend: React.ComponentProps<typeof Legend>["items"] = [
     { label: `Promedio cada ${stepMinutes} min`, swatch: "line" },
   ];
@@ -151,8 +159,8 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
             type="number"
             scale="time"
             domain={["dataMin", "dataMax"]}
-            ticks={xTicks(day)}
-            tickFormatter={day ? formatClock : shortDay}
+            ticks={zoomed ? undefined : xTicks(day)}
+            tickFormatter={showClock ? formatClock : shortDay}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
@@ -167,6 +175,17 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
             ticks={Y_TICKS}
           />
           <ChartTooltip content={<TimelineTooltip showRange={day !== null} />} />
+          <Brush
+            dataKey="t"
+            height={20}
+            travellerWidth={8}
+            stroke="var(--color-avg)"
+            fill="var(--card)"
+            tickFormatter={showClock ? formatClock : shortDay}
+            onChange={({ startIndex, endIndex }) => {
+              if (startIndex !== undefined && endIndex !== undefined) setRange({ start: startIndex, end: endIndex });
+            }}
+          />
 
           {gaps.map((gap) => (
             <ReferenceArea

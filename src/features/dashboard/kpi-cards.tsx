@@ -1,6 +1,5 @@
 "use client";
 
-import { Card, CardContent } from "@/components/ui/card";
 import type { RangeSummary } from "@/contracts";
 import {
   formatClock,
@@ -10,10 +9,10 @@ import {
   formatPercent,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { BentoCard, BentoGrid } from "./bento";
-import { CountUp } from "./motion";
+import { motion } from "motion/react";
+import { CountUp, enter } from "./motion";
 
-/** Los cuatro indicadores del filtro actual. Las cifras cuentan hasta su nuevo valor al filtrar. */
+/** Los cuatro indicadores del filtro, en una sola banda. Las cifras cuentan hasta su nuevo valor al filtrar. */
 export function KpiCards({ summary }: { summary: RangeSummary }) {
   const { peak, avg, busiestHour, incidents } = summary;
   const worstDrop = Math.max(0, ...incidents.map((incident) => incident.dropPct));
@@ -46,48 +45,37 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
         incidents.length > 0
           ? `la mayor, −${formatPercent(worstDrop)}`
           : "ninguna en este filtro",
-      // Con caídas, la tarjeta se invierte a tinta: es lo excepcional del tablero.
+      // El número de caídas lleva el color del semáforo.
       alert: incidents.length > 0,
     },
   ];
 
+  const worst = incidents.some((incident) => incident.severity === "alta")
+    ? "alta"
+    : incidents.length > 0
+      ? "media"
+      : null;
+  const dropTone = worst === "alta" ? "text-status-high" : worst === "media" ? "text-warning" : "text-success";
+
   return (
-    <BentoGrid className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {cards.map((card, index) => (
-        <BentoCard key={card.label} order={index + 2}>
-          <Card
-            size="sm"
-            role="group"
-            aria-label={card.label}
+    <motion.div
+      {...enter(2)}
+      className="grid grid-cols-2 overflow-hidden rounded-lg border bg-card xl:grid-cols-4 [&>*]:border-border max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r"
+    >
+      {cards.map((card) => (
+        <div key={card.label} role="group" aria-label={card.label} className="space-y-1 px-4 py-3">
+          <p className="text-xs text-muted-foreground">{card.label}</p>
+          <p
             className={cn(
-              "h-full rounded-lg border ring-0 transition-colors duration-200",
-              card.alert && "border-ink bg-ink text-background",
+              "font-display text-[2.25rem] leading-none tabular-nums",
+              card.alert !== undefined && dropTone,
             )}
           >
-            <CardContent className="space-y-1.5">
-              <p
-                className={cn(
-                  "text-[0.6875rem] font-semibold tracking-widest uppercase",
-                  card.alert ? "opacity-80" : "text-muted-foreground",
-                )}
-              >
-                {card.label}
-              </p>
-              <p
-                className={cn(
-                  "font-display text-4xl leading-[0.9] tabular-nums sm:text-[2.75rem]",
-                  !card.alert && (card.label === "Caídas detectadas" ? "text-success" : "text-brand"),
-                )}
-              >
-                <CountUp value={card.value} format={card.format} />
-              </p>
-              <p className={cn("text-xs tabular-nums", card.alert ? "opacity-80" : "text-muted-foreground")}>
-                {card.detail}
-              </p>
-            </CardContent>
-          </Card>
-        </BentoCard>
+            <CountUp value={card.value} format={card.format} />
+          </p>
+          <p className="text-xs text-muted-foreground tabular-nums">{card.detail}</p>
+        </div>
       ))}
-    </BentoGrid>
+    </motion.div>
   );
 }

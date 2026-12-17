@@ -24,10 +24,10 @@ export function Quadrant({ id, title, caption, action, className, children }: Qu
       <Card className={`h-full min-h-0 gap-2 py-4 ${PANEL_CARD}`}>
         <div className="flex min-h-8 items-start justify-between gap-3 px-(--card-spacing)">
           <div className="min-w-0">
-            <h2 id={id} className="font-display text-xl leading-none tracking-wide">
+            <h2 id={id} className="text-sm leading-tight font-semibold">
               {title}
             </h2>
-            {caption && <p className="mt-1 text-xs text-muted-foreground">{caption}</p>}
+            {caption && <p className="mt-0.5 text-xs text-muted-foreground">{caption}</p>}
           </div>
           {action}
         </div>

@@ -6,7 +6,7 @@ import { dataset, summarize } from "@/data/availability";
 import { ChatLauncher } from "@/features/chat/chat-launcher";
 import { RappiLogo } from "@/components/rappi-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { formatDayLong } from "@/lib/format";
+import { formatDay, formatDayLong } from "@/lib/format";
 import { DayCalendar } from "./day-calendar";
 import { DayFilter } from "./day-filter";
 import { IncidentStrip } from "./incident-strip";
@@ -36,7 +36,7 @@ function Sidebar({ day, onChange }: { day: string | null; onChange: (day: string
 
       <DayCalendar day={day} onChange={onChange} />
 
-      <div className="mt-auto space-y-1 border-t pt-4 text-xs text-muted-foreground">
+      <div className="mt-auto space-y-1 border-t pt-4 pb-20 text-xs text-muted-foreground">
         <p>
           <span className="font-medium text-foreground">Horas-tienda:</span> tiendas que dejaron de
           verse × el tiempo que duró.
@@ -98,13 +98,19 @@ export function DashboardShell() {
             <Quadrant
               id="timeline-title"
               title="En el tiempo"
-              caption={day ? "Cada 5 minutos" : "Los 11 días, cada 20 minutos"}
+              caption={`${day ? "Cada 5 min" : "Cada 20 min"} · arrastra la barra de abajo para acercar`}
               action={<MethodNote />}
               className="min-h-80 lg:min-h-0"
             >
-              <TimelineChart day={day} incidents={summary.incidents} />
+              {/* La `key` quita el zoom al cambiar de día. */}
+              <TimelineChart key={day ?? "periodo"} day={day} incidents={summary.incidents} />
             </Quadrant>
-            <Quadrant id="hourly-title" title="Ritmo del día" className="min-h-64 lg:min-h-0">
+            <Quadrant
+              id="hourly-title"
+              title="Ritmo del día"
+              caption={day ? `Cada hora del ${formatDay(day)}` : "Promedio de cada hora en los 11 días"}
+              className="min-h-64 lg:min-h-0"
+            >
               <HourlyProfile day={day} />
             </Quadrant>
             <IncidentStrip day={day} incidents={summary.incidents} onSelect={setDay} />
