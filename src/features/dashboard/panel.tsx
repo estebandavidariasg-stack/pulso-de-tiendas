@@ -1,6 +1,41 @@
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
+
 /** Tarjeta del tablero: mismo borde y mismo espacio en todas. */
 export const PANEL_CARD =
   "rounded-lg border ring-0 [--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(5)]";
+
+type QuadrantProps = {
+  /** Identificador del título: la sección se anuncia con ese nombre. */
+  id: string;
+  title: string;
+  /** Una línea corta bajo el título. */
+  caption?: string;
+  /** Botón discreto a la derecha del título. */
+  action?: React.ReactNode;
+  className?: string;
+  children: React.ReactNode;
+};
+
+/** Una de las cuatro divisiones del tablero: título corto arriba y el contenido llenando el resto. */
+export function Quadrant({ id, title, caption, action, className, children }: QuadrantProps) {
+  return (
+    <section aria-labelledby={id} className={cn("flex min-h-0 min-w-0 flex-col", className)}>
+      <Card className={`h-full min-h-0 gap-2 py-4 ${PANEL_CARD}`}>
+        <div className="flex min-h-8 items-start justify-between gap-3 px-(--card-spacing)">
+          <div className="min-w-0">
+            <h2 id={id} className="font-display text-xl leading-none tracking-wide">
+              {title}
+            </h2>
+            {caption && <p className="mt-1 text-xs text-muted-foreground">{caption}</p>}
+          </div>
+          {action}
+        </div>
+        <div className="min-h-0 flex-1 px-(--card-spacing)">{children}</div>
+      </Card>
+    </section>
+  );
+}
 
 type TooltipBoxProps = {
   title: string;

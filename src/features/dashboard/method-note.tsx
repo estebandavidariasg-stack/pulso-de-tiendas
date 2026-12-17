@@ -43,7 +43,8 @@ export function MethodNote() {
             Cómo se calcula
           </DialogTitle>
           <DialogDescription>
-            Métrica: <span className="wrap-anywhere">{metric}</span>.
+            Cuántas tiendas de Rappi se podían ver en la app, medido cada {rawStepSeconds} segundos
+            (métrica <span className="wrap-anywhere">{metric}</span>).
           </DialogDescription>
         </DialogHeader>
         <ul className="list-disc space-y-2 pl-5 text-sm">
@@ -56,6 +57,10 @@ export function MethodNote() {
             {rules.baselineWindowMinutes} minutos anteriores, entre las {formatHour(opens)} y las{" "}
             {formatHour(closes - 1).replace(":00", ":59")}. Termina cuando vuelve al{" "}
             {rules.recoveryThresholdPct} % de ese nivel.
+          </li>
+          <li>
+            Las horas-tienda perdidas de una caída suman, minuto a minuto, cuántas tiendas faltaron
+            frente al nivel previo. Es una estimación: el nivel previo no sube con la tarde.
           </li>
           <li>
             Cada noche, entre las {formatHour(closes)} y las 00:06, hay cierres programados: no

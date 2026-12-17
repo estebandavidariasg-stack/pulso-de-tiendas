@@ -46,3 +46,14 @@ export function summarize(day: string | null): RangeSummary {
     incidents: day ? dataset.incidents.filter((incident) => incident.day === day) : dataset.incidents,
   };
 }
+
+/**
+ * Horas-tienda perdidas en una caída: cuántas tiendas dejaron de verse frente al nivel previo,
+ * por cuánto tiempo. Se suma minuto a minuto entre el inicio y el fin. Es una estimación.
+ */
+export function lostStoreHours(incident: Incident): number {
+  const missingStoreMinutes = incident.detail
+    .filter((point) => point.t >= incident.start && point.t <= incident.end)
+    .reduce((total, point) => total + Math.max(0, incident.baseline - point.value), 0);
+  return missingStoreMinutes / 60;
+}

@@ -136,7 +136,7 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
     <div className="flex h-full min-h-0 flex-col gap-2">
       <ChartContainer
         config={config}
-        className="aspect-auto min-h-52 w-full flex-1"
+        className="aspect-auto min-h-40 w-full flex-1"
         role="img"
         aria-label={
           day

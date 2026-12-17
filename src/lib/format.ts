@@ -85,3 +85,8 @@ export const formatDuration = (minutes: number) => {
   const rest = minutes % 60;
   return rest ? `${Math.floor(minutes / 60)} h ${rest} min` : `${Math.floor(minutes / 60)} h`;
 };
+/** 4.358.030 → "4,4 M"; 144.936 → "145 mil". Para cifras grandes dentro de una frase corta. */
+export const formatAmount = (value: number) =>
+  value >= 1_000_000
+    ? `${(value / 1_000_000).toFixed(1).replace(".", ",")} M`
+    : `${Math.round(value / 1000)} mil`;

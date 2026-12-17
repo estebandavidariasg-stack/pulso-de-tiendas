@@ -23,10 +23,11 @@ Va con la presentación de Canva "Pulso de tiendas · Presentación" (8 diaposit
 
 ## Recorrido de la demo (1 minuto)
 
-1. **Todo el periodo.** Señalas los cuatro indicadores: "Pico de 6.198.472 tiendas el viernes 6 a las 16:01, y tres caídas marcadas en la gráfica."
-2. **Tocas "mar 10 feb".** "Aquí está la peor: a las 15:25 cae un 72,1 % y tarda 1 hora y 16 minutos en recuperarse." Señalas la tarjeta de la caída.
-3. **Tocas el botón naranja del bigote (abajo a la derecha) y luego "¿Qué pasó el 10 de febrero?".** Mientras responde: "Fíjense que sabe que estoy viendo el 10 de febrero." Cuando llega, señalas "Consultó: Resumen del mar 10 feb" y la insignia "Respuesta de Claude".
-4. **Opcional, si sobra tiempo:** cierras el chat y tocas "Por hora" en la tarjeta principal para mostrar la cinta, o haces una pregunta por voz con el micrófono.
+1. **Todo el periodo.** Señalas los cuatro indicadores y el cuadrante "En el tiempo": "Once días con el mismo ritmo, un pico de 6.198.472 tiendas y tres caídas marcadas."
+2. **Cuadrante "Caídas".** "Aquí está el valor agregado: no solo cuánto bajó, sino cuánto costó. Medí las horas-tienda perdidas: tiendas que dejaron de verse por el tiempo que duró. La línea naranja de abajo lo muestra: la del martes 10 pesa casi todo, unas 4,4 millones de horas-tienda, el 93 % del total."
+3. **Tocas el 10 en el calendario de la izquierda.** Todo se filtra: el desplome de las 15:25 en la gráfica, el ritmo de ese día y su barra en "Día a día".
+4. **Tocas el botón naranja del bigote y luego "¿Qué pasó el 10 de febrero?".** Mientras responde: "Sabe que estoy viendo el 10 de febrero." Cuando llega, señalas "Consultó: Resumen del mar 10 feb" y la insignia "Respuesta de Claude".
+5. **Opcional, si sobra tiempo:** una pregunta por voz con el micrófono, o pasar el cursor por la cinta de "Ritmo del día".
 
 ## Si algo falla
 
@@ -38,6 +39,7 @@ Va con la presentación de Canva "Pulso de tiendas · Presentación" (8 diaposit
 
 ## Cuatro ideas que debes poder explicar
 
+- **Horas-tienda:** se suma, minuto a minuto, cuántas tiendas faltaban frente al nivel previo, y se pasa a horas. Es una estimación: el nivel previo no sube con la tarde, así que tiende a quedarse corta.
 - **Mediana y no promedio:** un par de valores raros no la mueven, así que el nivel previo es estable.
 - **Por qué no de noche:** cada día entre las 23:00 y las 00:06 hay cierres programados; contarlos daría una falsa alarma diaria.
 - **Tool use:** a Claude se le describen funciones; él pide una, el servidor la ejecuta y le devuelve el resultado.

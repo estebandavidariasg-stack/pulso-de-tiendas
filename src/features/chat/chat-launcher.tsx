@@ -70,10 +70,10 @@ export function ChatLauncher({ day }: { day: string | null }) {
         {hint && !open && (
           <motion.p
             aria-hidden="true"
-            className="fixed right-24 bottom-8 z-50 rounded-full bg-ink px-3 py-1.5 text-sm whitespace-nowrap text-background shadow-lg sm:right-26 sm:bottom-10"
-            initial={{ opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 12 }}
+            className="fixed right-4 bottom-23 z-50 rounded-full bg-ink px-3 py-1.5 text-sm whitespace-nowrap text-background shadow-lg sm:right-6 sm:bottom-25"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
             transition={SPRING}
           >
             Pregúntale a los datos
