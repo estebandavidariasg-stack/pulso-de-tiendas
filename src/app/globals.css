@@ -97,6 +97,9 @@
   --status-ok: oklch(0.62 0.15 150);
   /* El rojo sobre la banda de tinta necesita más luz para leerse. */
   --status-high-on-ink: oklch(0.7 0.19 18);
+  /* Tarjetas de resumen: de un naranja oscuro a uno claro. El texto va del lado oscuro. */
+  --kpi-from: oklch(0.47 0.18 32);
+  --kpi-to: oklch(0.66 0.2 45);
   --border: oklch(0.885 0.025 75);
   --input: oklch(0.62 0.03 50);
   --ring: oklch(0.62 0.2 33);
@@ -237,6 +240,11 @@
     color-mix(in oklch, var(--brand) 16%, transparent) 40%,
     transparent 70%
   );
+}
+
+/* Fondo de cada indicador (kpi-cards.tsx). */
+.bg-kpi {
+  background: linear-gradient(135deg, var(--kpi-from) 0%, var(--kpi-from) 35%, var(--kpi-to) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {

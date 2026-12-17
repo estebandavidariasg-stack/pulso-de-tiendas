@@ -131,9 +131,9 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
 
   return (
     <TooltipProvider delay={EXPLAIN_DELAY_MS}>
-      <BentoGrid className="grid grid-cols-2 overflow-hidden rounded-lg bg-primary text-white xl:grid-cols-4 [&>*]:border-white/15 max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r">
+      <BentoGrid className="grid grid-cols-2 gap-3 text-white xl:grid-cols-4">
         {cards.map((card, index) => (
-          <BentoCard key={card.label} order={index + 2} className="rounded-none">
+          <BentoCard key={card.label} order={index + 2} className="bg-kpi shadow-sm">
             <Tooltip>
               <TooltipTrigger
                 render={

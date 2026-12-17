@@ -2,7 +2,6 @@
 
 import { ArrowUpRightIcon, CheckIcon } from "lucide-react";
 import { motion } from "motion/react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { Incident } from "@/contracts";
 import { dataset, lostStoreHours } from "@/data/availability";
@@ -16,27 +15,19 @@ import {
   formatPercent,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { BentoCard, BentoGrid } from "./bento";
 import { EASE } from "./motion";
 import { Quadrant } from "./panel";
 
-// La línea de impacto se mide contra la peor caída de todo el periodo.
+// La barra de peso se mide contra la caída más cara de todo el periodo.
 const maxLost = Math.max(...dataset.incidents.map(lostStoreHours));
 
-/** Semáforo: alta en rojo, media en ámbar. El color de la marca (`text-*`) pinta la curva y la línea. */
+/** Semáforo: alta en rojo, media en ámbar. */
 const TONE = {
-  alta: { mark: "text-status-high", badge: "border-transparent bg-status-high text-white", label: "Alta" },
-  media: {
-    mark: "text-status-medium",
-    badge: "border-status-medium bg-status-medium/15 text-warning",
-    label: "Media",
-  },
+  alta: { mark: "text-status-high", bar: "bg-status-high", label: "Alta" },
+  media: { mark: "text-status-medium", bar: "bg-status-medium", label: "Media" },
 } as const;
 
-/**
- * La caída minuto a minuto: la curva, el nivel previo punteado y la franja que duró.
- * Se dibuja con SVG simple para que quepa en cualquier alto.
- */
+/** La caída minuto a minuto: la curva, el nivel previo punteado y la franja que duró. */
 function DropShape({ incident }: { incident: Incident }) {
   const points = incident.detail;
   const low = Math.min(incident.lowest, ...points.map((point) => point.value)) * 0.85;
@@ -68,7 +59,6 @@ function DropShape({ incident }: { incident: Incident }) {
         strokeWidth="1"
         vectorEffect="non-scaling-stroke"
       />
-      <path d={`${line} L100,100 L0,100 Z`} className="fill-current opacity-15" />
       <motion.path
         d={line}
         fill="none"
@@ -84,56 +74,6 @@ function DropShape({ incident }: { incident: Incident }) {
   );
 }
 
-/** Con más caídas que esto, las tarjetas no caben: se pasa a una lista ordenada por costo. */
-const LIST_FROM = 3;
-
-/** Lista compacta: una fila por caída, de la más cara a la más barata, con su mini curva. */
-function IncidentList({ incidents, day, onSelect }: IncidentStripProps) {
-  const sorted = [...incidents].sort((a, b) => lostStoreHours(b) - lostStoreHours(a));
-  return (
-    <ul className="h-full space-y-1.5 overflow-y-auto pr-1">
-      {sorted.map((incident) => {
-        const tone = TONE[incident.severity];
-        return (
-          <li key={incident.id}>
-            <article
-              aria-label={`Caída del ${formatDateTime(incident.start)}`}
-              className="grid grid-cols-[auto_minmax(0,1fr)_5rem_auto_auto] items-center gap-3 rounded-lg bg-card px-3 py-1.5 text-card-foreground shadow-sm"
-            >
-              <span aria-hidden className={cn("size-2 rounded-full bg-current", tone.mark)} />
-              <h3 className="truncate text-xs font-semibold tabular-nums">
-                {formatDay(incident.day)} · {formatClock(incident.start)}
-                <span className="sr-only">, severidad {incident.severity}</span>
-              </h3>
-              <div className={cn("h-6", tone.mark)}>
-                <DropShape incident={incident} />
-              </div>
-              <p className="text-right text-xs tabular-nums">
-                <span className="font-semibold">−{formatPercent(incident.dropPct)}</span>{" "}
-                <span className="text-muted-foreground">≈ {formatAmount(lostStoreHours(incident))} h-tienda</span>
-              </p>
-              {incident.day !== day ? (
-                <Button
-                  variant="ghost"
-                  size="icon-xs"
-                  aria-label="Ver ese día"
-                  title="Ver ese día"
-                  className="pointer-coarse:size-11"
-                  onClick={() => onSelect(incident.day)}
-                >
-                  <ArrowUpRightIcon aria-hidden />
-                </Button>
-              ) : (
-                <span />
-              )}
-            </article>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 type IncidentStripProps = {
   day: string | null;
   /** Caídas del filtro actual. */
@@ -142,14 +82,14 @@ type IncidentStripProps = {
 };
 
 /**
- * Cuadrante "Caídas". Cada tarjeta se lee de arriba abajo: cuándo, la forma de la caída y cuánto
- * costó. Con varias caídas van una al lado de otra; con una sola, ocupa el cuadrante y suma el detalle.
+ * Cuadrante "Caídas": un ranking de la más cara a la más barata en horas-tienda. Es el mismo diseño
+ * con 1, 3 o 300 caídas: con pocas, las filas crecen; con muchas, la lista se desliza por dentro.
  */
 export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) {
-  const single = incidents.length === 1;
+  const ranked = [...incidents].sort((a, b) => lostStoreHours(b) - lostStoreHours(a));
 
   return (
-    <Quadrant id="incidents-title" title="Caídas" caption="Minuto a minuto y su costo en horas-tienda" tone="summary">
+    <Quadrant id="incidents-title" title="Caídas" caption="De la más cara a la más barata, en horas-tienda perdidas">
       {incidents.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 py-4 text-center">
           <span className="grid size-10 place-items-center rounded-full bg-status-ok/15 text-success">
@@ -163,92 +103,73 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
             Ver todo el periodo
           </Button>
         </div>
-      ) : incidents.length > LIST_FROM ? (
-        <IncidentList incidents={incidents} day={day} onSelect={onSelect} />
       ) : (
-        <BentoGrid className="grid gap-3 sm:h-full sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
-          {incidents.map((incident, index) => {
+        <ol className="flex h-full flex-col divide-y overflow-y-auto">
+          {ranked.map((incident, index) => {
             const lost = lostStoreHours(incident);
             const tone = TONE[incident.severity];
             return (
-              <BentoCard key={incident.id} order={index + 7} className="h-full">
+              <li key={incident.id} className="flex min-h-14 flex-1">
                 <article
                   aria-label={`Caída del ${formatDateTime(incident.start)}`}
-                  className="relative flex h-full flex-col gap-2 overflow-hidden rounded-lg border-transparent bg-card px-3 pt-2.5 pb-3 text-card-foreground shadow-md"
+                  className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 py-2 sm:grid-cols-[auto_minmax(0,9rem)_minmax(0,1fr)_auto]"
                 >
-                  {/* Cuándo */}
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="flex min-w-0 items-center gap-1.5 text-xs font-semibold tabular-nums">
-                      {/* Con varias tarjetas, la severidad es un punto del semáforo; con una sola, la insignia. */}
-                      {!single && <span aria-hidden className={cn("size-2 shrink-0 rounded-full bg-current", tone.mark)} />}
-                      <span className="truncate">
-                        {formatDay(incident.day)} · {formatClock(incident.start)}
-                        {single && ` a ${formatClock(incident.end)}`}
-                      </span>
-                      {!single && <span className="sr-only">, severidad {incident.severity}</span>}
+                  <span aria-hidden className={cn("size-2.5 rounded-full bg-current", tone.mark)} />
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-semibold tabular-nums">
+                      {formatDay(incident.day)} · {formatClock(incident.start)}
                     </h3>
-                    {single && (
-                      <Badge variant="outline" className={cn("shrink-0", tone.badge)}>
-                        {tone.label}
-                      </Badge>
-                    )}
+                    <p className="text-xs text-muted-foreground tabular-nums">
+                      {formatDuration(incident.durationMinutes)} · <span className={tone.mark}>{tone.label}</span>
+                    </p>
+                    <p className="sr-only">
+                      De {formatNumber(incident.baseline)} a {formatNumber(incident.lowest)} tiendas en{" "}
+                      {formatDuration(incident.durationMinutes)}
+                    </p>
                   </div>
 
-                  {/* La forma */}
-                  <div className={cn("h-24 sm:h-auto sm:min-h-10 sm:flex-1", tone.mark)}>
+                  {/* La forma de la caída. En celular se omite: no cabe. */}
+                  <div className={cn("hidden h-full max-h-28 min-h-8 sm:block", tone.mark)}>
                     <DropShape incident={incident} />
                   </div>
 
-                  {/* Cuánto */}
-                  <div className="flex items-end justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-display text-2xl leading-none tabular-nums">
-                        −{formatPercent(incident.dropPct)}
-                      </p>
+                  {/* Cuánto costó, con su peso frente a la más cara. */}
+                  <div className="flex items-center gap-2">
+                    <div className="w-28 text-right">
+                      <p className="font-display text-2xl leading-none tabular-nums">−{formatPercent(incident.dropPct)}</p>
                       <p className="mt-1 text-xs font-medium whitespace-nowrap tabular-nums">
                         ≈ {formatAmount(lost)} h-tienda
                       </p>
+                      <span className="mt-1 block h-1 overflow-hidden rounded-full bg-muted">
+                        <motion.span
+                          className={cn("block h-full origin-left rounded-full", tone.bar)}
+                          style={{ width: `${(lost / maxLost) * 100}%` }}
+                          initial={{ scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={{ duration: 0.6, delay: 0.4 + index * 0.08, ease: EASE }}
+                        />
+                      </span>
                     </div>
-                    {incident.day !== day && (
+                    {incident.day !== day ? (
                       <Button
                         variant="ghost"
                         size="icon-xs"
                         aria-label="Ver ese día"
                         title="Ver ese día"
-                        className="-mr-1 shrink-0 pointer-coarse:size-11"
+                        className="pointer-coarse:size-11"
                         onClick={() => onSelect(incident.day)}
                       >
                         <ArrowUpRightIcon aria-hidden />
                       </Button>
+                    ) : (
+                      <span className="size-6" />
                     )}
                   </div>
-                  {/* El detalle completo, solo cuando hay espacio: una sola caída en el cuadrante. */}
-                  {single ? (
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      De {formatNumber(incident.baseline)} a {formatNumber(incident.lowest)} tiendas en{" "}
-                      {formatDuration(incident.durationMinutes)}
-                    </p>
-                  ) : (
-                    <p className="sr-only">
-                      De {formatNumber(incident.baseline)} a {formatNumber(incident.lowest)} tiendas en{" "}
-                      {formatDuration(incident.durationMinutes)}
-                    </p>
-                  )}
-
-                  {/* La línea del borde inferior: su largo es el peso de la caída en horas-tienda. */}
-                  <motion.span
-                    aria-hidden
-                    className={cn("absolute bottom-0 left-0 h-1 origin-left rounded-r-full bg-current", tone.mark)}
-                    style={{ width: `${(lost / maxLost) * 100}%` }}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: 0.6, delay: 0.4 + index * 0.08, ease: EASE }}
-                  />
                 </article>
-              </BentoCard>
+              </li>
             );
           })}
-        </BentoGrid>
+        </ol>
       )}
     </Quadrant>
   );
