@@ -2,8 +2,8 @@
 
 Prueba técnica RappiMakers 2026 (AI-Powered Dashboard). Una app web con dos partes:
 
-1. **Tablero** de la disponibilidad histórica de tiendas: indicadores, gráficas, mapa de calor, caídas detectadas, tabla y filtro por día.
-2. **Asistente** que responde preguntas sobre esos mismos datos, escritas o por voz, con IA (Claude) y consultas calculadas por código.
+1. **Tablero** de la disponibilidad histórica de tiendas en una sola pantalla: filtro por día, indicadores, la serie en el tiempo, por hora y por día (tabla), y las caídas detectadas.
+2. **Asistente**, detrás del botón naranja del bigote, que responde preguntas sobre esos mismos datos, escritas o por voz, con IA (Claude) y consultas calculadas por código.
 
 ![Tablero con la caída del 10 de febrero filtrada y el asistente](docs/img/caida-10-feb.png)
 

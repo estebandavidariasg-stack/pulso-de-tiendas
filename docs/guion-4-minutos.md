@@ -5,7 +5,7 @@ Va con la presentación de Canva "Pulso de tiendas · Presentación" (8 diaposit
 ## Antes de empezar
 
 - Pestaña 1: la presentación de Canva en modo presentar.
-- Pestaña 2: https://pulso-de-tiendas.vercel.app con "Todo el periodo" y el chat vacío.
+- Pestaña 2: https://pulso-de-tiendas.vercel.app con "Todo el periodo" y el chat cerrado.
 - Si vas a mostrar la voz: Chrome, micrófono permitido y probado una vez antes.
 
 ## Diapositiva por diapositiva
@@ -25,8 +25,8 @@ Va con la presentación de Canva "Pulso de tiendas · Presentación" (8 diaposit
 
 1. **Todo el periodo.** Señalas los cuatro indicadores: "Pico de 6.198.472 tiendas el viernes 6 a las 16:01, y tres caídas marcadas en la gráfica."
 2. **Tocas "mar 10 feb".** "Aquí está la peor: a las 15:25 cae un 72,1 % y tarda 1 hora y 16 minutos en recuperarse." Señalas la tarjeta de la caída.
-3. **En el chat tocas "¿Qué pasó el 10 de febrero?".** Mientras responde: "Fíjense que sabe que estoy viendo el 10 de febrero." Cuando llega, señalas "Consultó: Resumen del mar 10 feb" y la insignia "Respuesta de Claude".
-4. **Opcional, si sobra tiempo:** pestaña "Ritmo" para mostrar la cinta por hora, o una pregunta por voz con el micrófono.
+3. **Tocas el botón naranja del bigote (abajo a la derecha) y luego "¿Qué pasó el 10 de febrero?".** Mientras responde: "Fíjense que sabe que estoy viendo el 10 de febrero." Cuando llega, señalas "Consultó: Resumen del mar 10 feb" y la insignia "Respuesta de Claude".
+4. **Opcional, si sobra tiempo:** cierras el chat y tocas "Por hora" en la tarjeta principal para mostrar la cinta, o haces una pregunta por voz con el micrófono.
 
 ## Si algo falla
 
