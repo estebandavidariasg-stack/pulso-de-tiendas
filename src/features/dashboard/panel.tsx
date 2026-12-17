@@ -1,38 +1,37 @@
-"use client";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useReveal } from "./motion";
+/** Tarjeta del tablero: mismo borde y mismo espacio en la gráfica principal y en las pestañas. */
+export const PANEL_CARD =
+  "rounded-lg border ring-0 [--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(5)]";
 
 type PanelProps = {
   /** Identificador del título: la sección se anuncia con ese nombre. */
   id: string;
   title: string;
-  /** Etiqueta pequeña sobre el título, como la sección de una revista: "01 · Evolución". */
-  kicker?: string;
   description?: React.ReactNode;
+  /** Botón discreto a la derecha del título. */
+  action?: React.ReactNode;
   children: React.ReactNode;
 };
 
-/** Etiqueta pequeña en mayúsculas y con las letras separadas. */
-export const KICKER = "text-[0.6875rem] font-semibold tracking-[0.16em] uppercase";
-
-/** Sección con título de revista. Todas las secciones del tablero usan la misma. */
-export function Panel({ id, title, kicker, description, children }: PanelProps) {
-  const ref = useReveal<HTMLElement>();
+/** Sección con título grande y una bajada de una línea. */
+export function Panel({ id, title, description, action, children }: PanelProps) {
   return (
-    <section ref={ref} aria-labelledby={id} className="min-w-0">
-      <Card className="gap-5 rounded-lg border py-5 ring-0 transition-colors duration-200 [--card-spacing:--spacing(5)] hover:border-foreground/25">
-        <CardHeader className="gap-1.5">
-          {kicker && (
-            <p className={`flex items-center gap-2 text-muted-foreground ${KICKER}`}>
-              <span aria-hidden className="h-0.5 w-5 shrink-0 bg-brand" />
-              {kicker}
-            </p>
-          )}
-          <CardTitle className="font-display text-3xl leading-[0.95] font-normal tracking-wide sm:text-4xl">
+    <section aria-labelledby={id} className="min-w-0">
+      <Card className={`gap-3 ${PANEL_CARD}`}>
+        <CardHeader className="gap-0.5">
+          <CardTitle className="font-display text-3xl leading-none font-normal tracking-wide">
             <h2 id={id}>{title}</h2>
           </CardTitle>
           {description && <CardDescription>{description}</CardDescription>}
+          {action && <CardAction>{action}</CardAction>}
         </CardHeader>
         <CardContent className="space-y-3">{children}</CardContent>
       </Card>
@@ -63,8 +62,6 @@ export function TooltipBox({ title, rows }: TooltipBoxProps) {
 // Formas de la leyenda: cada una imita la marca que explica.
 export const SWATCH = {
   line: "h-0.5 w-4 rounded-full bg-chart-1",
-  lineAlt: "h-0.5 w-4 rounded-full bg-chart-2",
-  bar: "size-2.5 rounded-[2px] bg-chart-1",
   band: "h-2.5 w-4 rounded-[2px] bg-chart-1/25",
   // Las caídas van en tinta: la serie es naranja y el rojo no se distinguiría.
   drop: "h-3 w-3.5 border-l-2 border-dashed border-foreground bg-foreground/15",

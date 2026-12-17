@@ -1,6 +1,5 @@
 "use client";
 
-import { useReducedMotion } from "motion/react";
 import {
   Area,
   CartesianGrid,
@@ -23,6 +22,8 @@ import {
   formatDayLong,
   formatNumber,
 } from "@/lib/format";
+import { MethodNote } from "./method-note";
+import { useChartDraw } from "./motion";
 import { Legend, Panel, TooltipBox } from "./panel";
 
 const MINUTE = 60_000;
@@ -111,12 +112,8 @@ type TimelineChartProps = {
 
 /** Gráfica principal: tiendas visibles en el tiempo, con las caídas marcadas. */
 export function TimelineChart({ day, incidents }: TimelineChartProps) {
-  // La línea se dibuja al entrar y al cambiar de día, salvo que el sistema pida menos movimiento.
-  const draw = {
-    isAnimationActive: !useReducedMotion(),
-    animationDuration: 500,
-    animationEasing: "ease-out",
-  } as const;
+  // La línea se dibuja al entrar y al cambiar de día.
+  const draw = useChartDraw();
   const stepMinutes = day ? dataset.meta.bucketMinutes : PERIOD_STEP_MINUTES;
   const stepMs = stepMinutes * MINUTE;
   const series = day ? seriesFor(day) : downsample(seriesFor(null), stepMs);
@@ -139,17 +136,15 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
   return (
     <Panel
       id="timeline-title"
-      kicker="01 · Evolución"
       title="Tiendas visibles en el tiempo"
       description={
-        day
-          ? `Intervalos de ${stepMinutes} minutos del ${formatDayLong(day)}.`
-          : "Los 11 días. Cada madrugada, de 00:06 a 06:11, no hay medición."
+        day ? `El ${formatDayLong(day)}, cada ${stepMinutes} minutos.` : "Los 11 días del periodo."
       }
+      action={<MethodNote />}
     >
       <ChartContainer
         config={config}
-        className="aspect-auto h-64 w-full sm:h-72"
+        className="aspect-auto h-56 w-full sm:h-60"
         role="img"
         aria-label={
           day

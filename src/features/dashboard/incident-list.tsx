@@ -1,7 +1,6 @@
 "use client";
 
 import { ShieldCheckIcon } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import { Area, AreaChart, ReferenceArea, XAxis, YAxis } from "recharts";
 import { EmptyState } from "@/components/states";
 import { Badge } from "@/components/ui/badge";
@@ -15,7 +14,8 @@ import {
   formatNumber,
   formatPercent,
 } from "@/lib/format";
-import { Legend, Panel, TooltipBox } from "./panel";
+import { useChartDraw } from "./motion";
+import { Legend, TooltipBox } from "./panel";
 
 const config = {
   value: { label: "Tiendas visibles", color: "var(--chart-1)" },
@@ -43,19 +43,20 @@ type IncidentCardProps = {
   onSelect?: () => void;
 };
 
+/** Una caída en un renglón: a la izquierda las cifras, a la derecha el minuto a minuto. */
 function IncidentCard({ incident, onSelect }: IncidentCardProps) {
-  const animated = !useReducedMotion();
+  const draw = useChartDraw();
   const when = `${formatDay(incident.day)}, ${formatClock(incident.start)}`;
   const first = incident.detail[0].t;
   const last = incident.detail[incident.detail.length - 1].t;
 
   return (
-    <li className="py-5 first:pt-0 last:pb-0">
+    <li className="py-4 first:pt-0 last:pb-0">
       <article
         aria-label={`Caída del ${when}`}
-        className="grid gap-x-6 gap-y-3 sm:grid-cols-[16rem_minmax(0,1fr)]"
+        className="grid items-center gap-x-6 gap-y-2 sm:grid-cols-[17rem_minmax(0,1fr)]"
       >
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold tabular-nums">
               {when} a {incident.recovered ? formatClock(incident.end) : "sin recuperar"}
@@ -68,29 +69,29 @@ function IncidentCard({ incident, onSelect }: IncidentCardProps) {
               </Badge>
             )}
           </div>
-          <p className="font-display text-5xl leading-[0.9] tabular-nums">
-            −{formatPercent(incident.dropPct)}
-          </p>
-          <p className="text-sm tabular-nums">
+          <div className="flex items-end justify-between gap-3">
+            <p className="font-display text-[2.5rem] leading-[0.9] tabular-nums">
+              −{formatPercent(incident.dropPct)}
+            </p>
+            {onSelect && (
+              <Button variant="outline" size="sm" className="pointer-coarse:h-11" onClick={onSelect}>
+                Ver ese día
+              </Button>
+            )}
+          </div>
+          <p className="tabular-nums">
             De {formatNumber(incident.baseline)} a {formatNumber(incident.lowest)}{" "}
             <span className="text-muted-foreground">tiendas</span>
           </p>
-          <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm tabular-nums">
-            <dt className="text-muted-foreground">Duración</dt>
-            <dd>{formatDuration(incident.durationMinutes)}</dd>
-            <dt className="text-muted-foreground">Punto más bajo</dt>
-            <dd>{formatClock(incident.lowestAt)}</dd>
-          </dl>
-          {onSelect && (
-            <Button variant="outline" size="sm" className="pointer-coarse:h-10" onClick={onSelect}>
-              Ver ese día
-            </Button>
-          )}
+          <p className="text-xs text-muted-foreground tabular-nums">
+            Duró {formatDuration(incident.durationMinutes)} · punto más bajo a las{" "}
+            {formatClock(incident.lowestAt)}
+          </p>
         </div>
 
         <ChartContainer
           config={config}
-          className="aspect-auto h-32 w-full"
+          className="aspect-auto h-24 w-full"
           role="img"
           aria-label={`Minuto a minuto de la caída del ${when}`}
         >
@@ -123,9 +124,7 @@ function IncidentCard({ incident, onSelect }: IncidentCardProps) {
               strokeWidth={1.5}
               fill="var(--color-value)"
               fillOpacity={0.12}
-              isAnimationActive={animated}
-              animationDuration={450}
-              animationEasing="ease-out"
+              {...draw}
             />
           </AreaChart>
         </ChartContainer>
@@ -141,45 +140,40 @@ type IncidentListProps = {
   onSelect: (day: string | null) => void;
 };
 
-/** Caídas del filtro: cuándo, cuánto y cómo se vio minuto a minuto. */
+/** Pestaña "Caídas": cuándo, cuánto y cómo se vio cada una minuto a minuto. */
 export function IncidentList({ day, incidents, onSelect }: IncidentListProps) {
+  if (incidents.length === 0) {
+    return (
+      <EmptyState
+        icon={ShieldCheckIcon}
+        title="Sin caídas este día"
+        description="Las tiendas visibles siguieron su ciclo normal."
+        action={
+          <Button variant="outline" onClick={() => onSelect(null)}>
+            Ver todo el periodo
+          </Button>
+        }
+      />
+    );
+  }
+
   return (
-    <Panel
-      id="incidents-title"
-      kicker="04 · En tinta"
-      title="Caídas"
-      description="Cada caída con su minuto a minuto, desde 15 minutos antes hasta 15 después."
-    >
-      {incidents.length === 0 ? (
-        <EmptyState
-          icon={ShieldCheckIcon}
-          title="Sin caídas este día"
-          description="Las tiendas visibles siguieron su ciclo normal."
-          action={
-            <Button variant="outline" onClick={() => onSelect(null)}>
-              Ver todo el periodo
-            </Button>
-          }
-        />
-      ) : (
-        <>
-          <ul className="divide-y">
-            {incidents.map((incident) => (
-              <IncidentCard
-                key={incident.id}
-                incident={incident}
-                onSelect={day === incident.day ? undefined : () => onSelect(incident.day)}
-              />
-            ))}
-          </ul>
-          <Legend
-            items={[
-              { label: "Tiendas visibles por minuto", swatch: "line" },
-              { label: "Caída detectada", swatch: "drop" },
-            ]}
+    <div className="space-y-3">
+      <ul className="divide-y">
+        {incidents.map((incident) => (
+          <IncidentCard
+            key={incident.id}
+            incident={incident}
+            onSelect={day === incident.day ? undefined : () => onSelect(incident.day)}
           />
-        </>
-      )}
-    </Panel>
+        ))}
+      </ul>
+      <Legend
+        items={[
+          { label: "Tiendas visibles por minuto", swatch: "line" },
+          { label: "Caída detectada", swatch: "drop" },
+        ]}
+      />
+    </div>
   );
 }

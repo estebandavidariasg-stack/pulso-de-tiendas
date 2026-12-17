@@ -10,6 +10,7 @@ import {
 } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { RappiLogo } from "@/components/rappi-logo";
 import { cn } from "@/lib/utils";
 import { nextIndex, parseHash } from "./navigation";
 import type {
@@ -121,6 +122,12 @@ const LABEL =
   "text-[length:max(0.6875rem,calc(var(--u)*1.35))] leading-none font-semibold tracking-[0.28em] uppercase";
 const FOCUS =
   "outline-none focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-current";
+/*
+ * Logo de Rappi en portada y cierre: abajo a la izquierda, en el margen libre de la
+ * diapositiva y alineado con el texto. No ocupa espacio, así que nada se mueve.
+ */
+const LOGO =
+  "absolute bottom-[max(1.25rem,calc(var(--u)*2.6))] left-[calc(var(--u)*6)] aspect-[26.46/11.11] h-[max(1.25rem,calc(var(--u)*3))]";
 
 export function Deck({ slides }: { slides: Slide[] }) {
   const total = slides.length;
@@ -309,7 +316,8 @@ function SlideContent({ slide }: { slide: Slide }) {
 
 function Cover({ slide }: { slide: CoverSlide }) {
   return (
-    <div className={cn(FRAME, "flex min-h-full flex-col justify-between gap-[calc(var(--u)*3)]")}>
+    <div className={cn(FRAME, "relative flex min-h-full flex-col justify-between gap-[calc(var(--u)*3)]")}>
+      <RappiLogo className={LOGO} />
       <Title as="h1" text={slide.title} scale={1.25} />
       <div
         data-rise
@@ -474,7 +482,8 @@ function Impact({ slide }: { slide: ImpactSlide }) {
 
 function Next({ slide }: { slide: NextSlide }) {
   return (
-    <div className={cn(FRAME, "flex min-h-full flex-col justify-between gap-[calc(var(--u)*3)]")}>
+    <div className={cn(FRAME, "relative flex min-h-full flex-col justify-between gap-[calc(var(--u)*3)]")}>
+      <RappiLogo className={cn(LOGO, "text-brand")} />
       <Title text={slide.title} />
       <div className="flex flex-col gap-[calc(var(--u)*2.6)]">
         <p

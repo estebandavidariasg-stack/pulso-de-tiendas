@@ -11,17 +11,16 @@ import {
 } from "@/components/ui/table";
 import { dataset } from "@/data/availability";
 import { formatClock, formatDateTime, formatDay, formatNumber } from "@/lib/format";
-import { Panel } from "./panel";
 
 type DaysTableProps = {
   day: string | null;
   onSelect: (day: string | null) => void;
 };
 
-/** Los mismos datos de las gráficas, en tabla: un renglón por día. */
+/** Pestaña "Datos": los mismos datos de las gráficas, en tabla. Un renglón por día. */
 export function DaysTable({ day, onSelect }: DaysTableProps) {
   return (
-    <Panel id="days-title" kicker="05 · Los datos" title="Resumen por día">
+    <div className="space-y-3">
       <Table>
         <TableCaption className="sr-only">Tiendas visibles por día</TableCaption>
         <TableHeader>
@@ -77,6 +76,6 @@ export function DaysTable({ day, onSelect }: DaysTableProps) {
       <p className="text-xs text-muted-foreground">
         Los datos terminan el {formatDateTime(dataset.meta.to)}: ese día está incompleto.
       </p>
-    </Panel>
+    </div>
   );
 }

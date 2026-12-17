@@ -12,9 +12,8 @@ import {
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CountUp, enter } from "./motion";
-import { KICKER } from "./panel";
 
-/** Los cuatro indicadores del filtro actual, como cifras de revista. */
+/** Los cuatro indicadores del filtro actual. Las cifras cuentan hasta su nuevo valor al filtrar. */
 export function KpiCards({ summary }: { summary: RangeSummary }) {
   const { peak, avg, busiestHour, incidents } = summary;
   const worstDrop = Math.max(0, ...incidents.map((incident) => incident.dropPct));
@@ -61,17 +60,22 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
             role="group"
             aria-label={card.label}
             className={cn(
-              "h-full rounded-lg border py-4 ring-0 transition-[translate,border-color,background-color] duration-200 hover:-translate-y-0.5",
-              card.alert ? "border-ink bg-ink text-background" : "hover:border-foreground/25",
+              "h-full rounded-lg border ring-0 transition-colors duration-200",
+              card.alert && "border-ink bg-ink text-background",
             )}
           >
-            <CardContent className="space-y-2">
-              <p className={cn(KICKER, "tracking-widest", card.alert ? "opacity-80" : "text-muted-foreground")}>
+            <CardContent className="space-y-1.5">
+              <p
+                className={cn(
+                  "text-[0.6875rem] font-semibold tracking-widest uppercase",
+                  card.alert ? "opacity-80" : "text-muted-foreground",
+                )}
+              >
                 {card.label}
               </p>
               <p
                 className={cn(
-                  "font-display text-[2.5rem] leading-[0.9] tabular-nums sm:text-5xl",
+                  "font-display text-4xl leading-[0.9] tabular-nums sm:text-[2.75rem]",
                   !card.alert && "text-brand",
                 )}
               >

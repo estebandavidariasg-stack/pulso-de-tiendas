@@ -3,8 +3,6 @@
 import { Fragment } from "react";
 import { dataset } from "@/data/availability";
 import { formatCompact, formatDay, formatHour, formatNumber, hourOf } from "@/lib/format";
-import { useCascade } from "./motion";
-import { Panel } from "./panel";
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const cellKey = (day: string, hour: number) => `${day} ${hour}`;
@@ -27,19 +25,14 @@ type HeatmapProps = {
   onSelect: (day: string | null) => void;
 };
 
-/** Mapa de calor: un renglón por día y una columna por hora. Tocar un día lo filtra. */
+/** Pestaña "Patrón": mapa de calor con un renglón por día y una columna por hora. Tocar un día lo filtra. */
 export function Heatmap({ day, onSelect }: HeatmapProps) {
-  // Las celdas aparecen en cascada rápida la primera vez que el mapa entra en la pantalla.
-  const grid = useCascade<HTMLDivElement>("[data-cell]");
   return (
-    <Panel
-      id="heatmap-title"
-      kicker="02 · Patrón"
-      title="Mapa de calor: día por hora"
-      description="Promedio de tiendas visibles en cada hora. Toca un día para filtrarlo."
-    >
+    <div className="space-y-3">
+      <p className="text-muted-foreground">
+        Promedio de tiendas visibles por día y hora. Toca un día para filtrarlo.
+      </p>
       <div
-        ref={grid}
         className="grid items-center gap-px"
         style={{ gridTemplateColumns: "auto repeat(24, minmax(0, 1fr))" }}
       >
@@ -84,7 +77,6 @@ export function Heatmap({ day, onSelect }: HeatmapProps) {
                 return (
                   <div
                     key={hour}
-                    data-cell
                     role="img"
                     aria-label={text}
                     title={text}
@@ -120,6 +112,6 @@ export function Heatmap({ day, onSelect }: HeatmapProps) {
         </span>
         <span>Vacío: sin medición</span>
       </div>
-    </Panel>
+    </div>
   );
 }

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { dataset } from "@/data/availability";
 import { formatDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { EASE } from "./motion";
+import { DURATION, EASE } from "./motion";
 
 type ChipProps = {
   selected: boolean;
@@ -25,7 +25,7 @@ function Chip({ selected, label, name, marked, onClick }: ChipProps) {
       aria-pressed={selected}
       aria-label={name}
       className={cn(
-        "relative pointer-coarse:h-10 hover:-translate-y-px",
+        "relative pointer-coarse:h-11",
         selected &&
           "border-transparent bg-transparent text-primary-foreground hover:bg-transparent hover:text-primary-foreground dark:border-transparent dark:bg-transparent dark:hover:bg-transparent",
       )}
@@ -37,7 +37,7 @@ function Chip({ selected, label, name, marked, onClick }: ChipProps) {
           layoutId="day-filter-active"
           aria-hidden
           className="absolute -inset-px rounded-[inherit] bg-primary"
-          transition={{ duration: 0.3, ease: EASE }}
+          transition={{ duration: DURATION.base, ease: EASE }}
         />
       )}
       <span className="relative flex items-center gap-1.5">

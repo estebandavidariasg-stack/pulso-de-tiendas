@@ -40,6 +40,20 @@ function systemPrompt(day: string | null) {
 }
 
 /**
+ * El panel muestra texto plano. Aunque se le pide sin Markdown, a veces el modelo usa
+ * negritas o viñetas: aquí se limpian, y el "%" queda pegado a su número.
+ */
+export function toPlainText(text: string) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/__(.+?)__/g, "$1")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^\s*[-*]\s+/gm, "• ")
+    .replace(/(\d) %/g, "$1\u00A0%")
+    .trim();
+}
+
+/**
  * Responde una pregunta sobre los datos. Claude decide qué consultas hacer, nuestro código las
  * ejecuta y Claude redacta. Nunca lanza: si Claude no está o falla, responde el motor local.
  */
@@ -117,7 +131,7 @@ export async function answerChat(
         console.error("[chat]", { reason: "error", stopReason: message.stop_reason });
         return local("error");
       }
-      return { text, source: "claude", queries };
+      return { text: toPlainText(text), source: "claude", queries };
     }
 
     console.error("[chat]", { reason: "error", detail: "max_turns" });

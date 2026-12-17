@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ChatRequest } from "@/contracts";
 import { answerLocally } from "@/data/local-answer";
-import { answerChat, type ClaudeClient } from "./chat";
+import { answerChat, toPlainText, type ClaudeClient } from "./chat";
 import { runTool, tools } from "./chat-tools";
 
 type Reply = Awaited<ReturnType<ClaudeClient["messages"]["create"]>>;
@@ -246,5 +246,12 @@ describe("runTool", () => {
     const result = runTool(name, input);
     expect(result).toMatchObject({ label: null, isError: true });
     expect(result.content).toContain(expected);
+  });
+});
+
+describe("toPlainText", () => {
+  it("quita el Markdown y deja el porcentaje pegado a su número", () => {
+    expect(toPlainText("- **Pico:** 5.767.000\n- bajó 72,1 %")).toBe("• Pico: 5.767.000\n• bajó 72,1\u00A0%");
+    expect(toPlainText("## Resumen\nTexto normal.")).toBe("Resumen\nTexto normal.");
   });
 });
