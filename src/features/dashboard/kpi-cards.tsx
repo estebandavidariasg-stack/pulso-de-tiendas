@@ -24,7 +24,7 @@ function Trend({ values, highlight }: { values: number[]; highlight: number | nu
   const y = (value: number) => 26 - (value / max) * 22;
   const line = values.map((value, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(" ");
   return (
-    <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden className="h-7 w-full overflow-visible text-brand">
+    <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden className="h-7 w-full overflow-visible text-white/85">
       <path d={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       {highlight !== null && (
         <circle cx={x(highlight)} cy={y(values[highlight])} r="2.5" className="fill-white" vectorEffect="non-scaling-stroke" />
@@ -145,11 +145,11 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
                     role="group"
                     aria-label={card.label}
                     tabIndex={0}
-                    className="grid h-full grid-cols-[minmax(0,1fr)_5.5rem] items-end gap-x-3 gap-y-1 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                    className="grid h-full grid-cols-1 items-end gap-x-3 gap-y-1 px-4 py-3 outline-none sm:grid-cols-[minmax(0,1fr)_5.5rem] focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
                   />
                 }
               >
-                <p className="col-span-2 text-[0.6875rem] font-semibold tracking-widest text-white/70 uppercase">
+                <p className="text-[0.6875rem] font-semibold sm:col-span-2 tracking-widest text-white/70 uppercase">
                   {card.label}
                 </p>
                 <p
@@ -160,8 +160,9 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
                 >
                   <CountUp value={card.value} format={card.format} />
                 </p>
-                <div className="self-center">{card.chart}</div>
-                <p className="col-span-2 truncate text-xs text-white/70 tabular-nums">{card.detail}</p>
+                {/* En celular la celda es angosta: la tendencia se queda para pantallas más grandes. */}
+                <div className="hidden self-center sm:block">{card.chart}</div>
+                <p className="truncate text-xs text-white/70 tabular-nums sm:col-span-2">{card.detail}</p>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-64 flex-col items-start gap-1 px-3 py-2.5 text-left">
                 <span className="font-semibold">{card.label}</span>

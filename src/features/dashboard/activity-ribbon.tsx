@@ -53,7 +53,7 @@ export function ActivityRibbon({ label, unit, data, format, defaultIndex }: Acti
   return (
     <div className="space-y-3">
       {/* La cifra se anuncia al cambiar de barra. */}
-      <p aria-live="polite" className="flex flex-wrap items-baseline justify-end gap-x-2 text-right tabular-nums">
+      <p aria-live="polite" className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
         <span className="w-full text-xs text-muted-foreground">
           {label} · {active.label}
         </span>

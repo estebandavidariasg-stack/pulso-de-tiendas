@@ -114,7 +114,7 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
           </Button>
         </div>
       ) : (
-        <BentoGrid className="grid h-full auto-rows-fr gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] sm:auto-rows-auto">
+        <BentoGrid className="grid gap-3 sm:h-full sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
           {incidents.map((incident, index) => {
             const lost = lostStoreHours(incident);
             const tone = TONE[incident.severity];
@@ -143,7 +143,7 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
                   </div>
 
                   {/* La forma */}
-                  <div className={cn("min-h-10 flex-1", tone.mark)}>
+                  <div className={cn("h-24 sm:h-auto sm:min-h-10 sm:flex-1", tone.mark)}>
                     <DropShape incident={incident} />
                   </div>
 

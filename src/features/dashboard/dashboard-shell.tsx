@@ -138,7 +138,7 @@ export function DashboardShell() {
             <Quadrant
               id="timeline-title"
               title="En el tiempo"
-              caption="Usa la rueda del mouse para acercar y arrastra para recorrer"
+              caption="Acerca con la rueda o con +, y arrastra para recorrer"
               action={<MethodNote />}
               className="min-h-80 lg:min-h-0"
             >
