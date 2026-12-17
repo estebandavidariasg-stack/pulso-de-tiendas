@@ -30,7 +30,7 @@ const SUGGESTIONS = [
   "¿Qué pasó el 10 de febrero?",
   "¿A qué hora hay más tiendas visibles?",
   "¿Cuál fue el pico máximo?",
-  "¿Cuántas caídas hubo?",
+  "¿Cuál fue la caída más cara?",
 ];
 
 // El servidor recibe máximo 20 mensajes: 9 preguntas con su respuesta y la pregunta nueva.

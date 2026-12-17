@@ -53,6 +53,44 @@ describe("answerLocally: las 6 preguntas del recorrido de la demo", () => {
   });
 });
 
+describe("answerLocally: impacto en horas-tienda", () => {
+  it("¿Cuánto costó la caída del 10 de febrero? → 4,4 M de horas-tienda, el 93 % del total", () => {
+    const { text, queries } = answerLocally("¿Cuánto costó la caída del 10 de febrero?", null);
+    expect(queries).toEqual(["Caídas del mar 10 feb"]);
+    for (const part of ["≈ 4,4 M de horas-tienda", "−72,1 %", "1 h 16 min", "93 %", "≈ 4,7 M"]) {
+      expect(text).toContain(part);
+    }
+  });
+
+  it("¿Cuál fue la caída más cara? → la del mar 10 feb, y las otras dos con su peso", () => {
+    const { text, queries } = answerLocally("¿Cuál fue la caída más cara?", null);
+    expect(queries).toEqual(["Caídas detectadas"]);
+    for (const part of ["La más cara fue la del mar 10 feb", "≈ 4,4 M de horas-tienda", "93 %", "jue 5 feb ≈ 145 mil", "dom 8 feb ≈ 200 mil"]) {
+      expect(text).toContain(part);
+    }
+  });
+
+  it.each([["¿Qué impacto tuvieron las caídas?"], ["¿Cuántas horas tienda se perdieron?"], ["¿Cuál fue la peor caída?"]])(
+    "%s → responde con horas-tienda",
+    (question) => {
+      expect(answerLocally(question, null).text).toContain("horas-tienda");
+    },
+  );
+
+  it("un día sin caídas no inventa costo", () => {
+    expect(answerLocally("¿Cuánto costó el 2?", null).text).toContain("no hubo horas-tienda perdidas");
+  });
+
+  it("Dame un resumen ejecutivo → pico, hora más fuerte, 3 caídas y la más cara con su peso", () => {
+    const { text, queries } = answerLocally("Dame un resumen ejecutivo", null);
+    expect(queries).toEqual(["Resumen del periodo", "Caídas detectadas"]);
+    for (const part of ["6.198.472", "16:01", "17:00", "Se detectaron 3 caídas", "≈ 4,7 M", "mar 10 feb", "93 % del total"]) {
+      expect(text).toContain(part);
+    }
+    expect(answerLocally("Resumen del periodo", "2026-02-10").queries).toEqual(["Resumen del periodo", "Caídas detectadas"]);
+  });
+});
+
 describe("answerLocally: fechas y filtro", () => {
   it("si la pregunta no trae fecha usa el filtro del tablero", () => {
     expect(answerLocally("¿Cuántas caídas hubo?", "2026-02-10").queries).toEqual(["Caídas del mar 10 feb"]);

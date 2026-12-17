@@ -27,7 +27,7 @@ function Trend({ values, highlight }: { values: number[]; highlight: number | nu
     <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden className="h-7 w-full overflow-visible text-brand">
       <path d={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       {highlight !== null && (
-        <circle cx={x(highlight)} cy={y(values[highlight])} r="2.5" className="fill-background" vectorEffect="non-scaling-stroke" />
+        <circle cx={x(highlight)} cy={y(values[highlight])} r="2.5" className="fill-white" vectorEffect="non-scaling-stroke" />
       )}
     </svg>
   );
@@ -60,7 +60,7 @@ function Versus({ value, reference }: { value: number; reference: number }) {
   return (
     <span className={cn("font-medium", change >= 0 ? "text-status-ok" : "text-status-high-on-ink")}>
       {change >= 0 ? "▲" : "▼"} {formatPercent(Math.abs(change))}
-      <span className="font-normal text-background/70"> vs. el periodo</span>
+      <span className="font-normal text-white/70"> vs. el periodo</span>
     </span>
   );
 }
@@ -135,7 +135,7 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
 
   return (
     <TooltipProvider delay={EXPLAIN_DELAY_MS}>
-      <BentoGrid className="grid grid-cols-2 overflow-hidden rounded-lg bg-ink text-background xl:grid-cols-4 [&>*]:border-background/15 max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r">
+      <BentoGrid className="grid grid-cols-2 overflow-hidden rounded-lg bg-summary text-white xl:grid-cols-4 [&>*]:border-white/15 max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r">
         {cards.map((card, index) => (
           <BentoCard key={card.label} order={index + 2} className="rounded-none">
             <Tooltip>
@@ -149,7 +149,7 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
                   />
                 }
               >
-                <p className="col-span-2 text-[0.6875rem] font-semibold tracking-widest text-background/70 uppercase">
+                <p className="col-span-2 text-[0.6875rem] font-semibold tracking-widest text-white/70 uppercase">
                   {card.label}
                 </p>
                 <p
@@ -161,7 +161,7 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
                   <CountUp value={card.value} format={card.format} />
                 </p>
                 <div className="self-center">{card.chart}</div>
-                <p className="col-span-2 truncate text-xs text-background/70 tabular-nums">{card.detail}</p>
+                <p className="col-span-2 truncate text-xs text-white/70 tabular-nums">{card.detail}</p>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-64 flex-col items-start gap-1 px-3 py-2.5 text-left">
                 <span className="font-semibold">{card.label}</span>

@@ -13,21 +13,23 @@ type QuadrantProps = {
   caption?: string;
   /** Botón discreto a la derecha del título. */
   action?: React.ReactNode;
+  /** "summary": fondo de resumen con degradado y texto claro, como los indicadores. */
+  tone?: "summary";
   className?: string;
   children: React.ReactNode;
 };
 
 /** Una de las cuatro divisiones del tablero: título corto arriba y el contenido llenando el resto. */
-export function Quadrant({ id, title, caption, action, className, children }: QuadrantProps) {
+export function Quadrant({ id, title, caption, action, tone, className, children }: QuadrantProps) {
   return (
     <section aria-labelledby={id} className={cn("flex min-h-0 min-w-0 flex-col", className)}>
-      <Card className={`h-full min-h-0 gap-2 py-4 ${PANEL_CARD}`}>
+      <Card className={cn(`h-full min-h-0 gap-2 py-4 ${PANEL_CARD}`, tone === "summary" && "border-transparent bg-summary text-white")}>
         <div className="flex min-h-8 items-start justify-between gap-3 px-(--card-spacing)">
           <div className="min-w-0">
             <h2 id={id} className="font-display text-xl leading-none tracking-wide">
               {title}
             </h2>
-            {caption && <p className="mt-1 text-xs text-muted-foreground">{caption}</p>}
+            {caption && <p className={cn("mt-1 text-xs", tone === "summary" ? "text-white/70" : "text-muted-foreground")}>{caption}</p>}
           </div>
           {action}
         </div>
@@ -63,6 +65,7 @@ export const SWATCH = {
   band: "h-2.5 w-4 rounded-[2px] bg-chart-1/25",
   // Las caídas van en tinta: la serie es naranja y el rojo no se distinguiría.
   drop: "h-3 w-3.5 border-l-2 border-dashed border-foreground bg-foreground/15",
+  prev: "h-0 w-4 border-t-2 border-dashed border-muted-foreground",
   gap: "size-2.5 rounded-[2px] bg-muted-foreground/25",
 } as const;
 

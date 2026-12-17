@@ -15,7 +15,8 @@ import {
 // Responde cuando no hay clave, Claude falla, se agota el tiempo o se pasa el límite de uso.
 
 type Answer = { text: string; queries: string[] };
-type IncidentInfo = ReturnType<typeof incidentsQuery>["data"]["incidents"][number];
+type IncidentInfo = ReturnType<typeof summaryQuery>["data"]["incidents"][number];
+type CostedIncident = ReturnType<typeof incidentsQuery>["data"]["incidents"][number];
 
 const SUGGESTIONS =
   "Puedes preguntarme, por ejemplo: «¿Cuántas caídas hubo?», «¿A qué hora hay más tiendas visibles?» o «Compara el sábado 7 con el domingo 8».";
@@ -27,6 +28,11 @@ const detected = (count: number) =>
   `${count === 1 ? "Se detectó" : "Se detectaron"} ${plural(count, "caída", "caídas")}`;
 const describe = (incident: IncidentInfo) =>
   `de ${incident.start} a ${incident.end} (${incident.duration}) bajó de ${n(incident.baseline)} a ${n(incident.lowest)} tiendas (${drop(incident.dropPct)}, severidad ${incident.severity})`;
+/** "4,4 M" → "4,4 M de horas-tienda"; "145 mil" → "145 mil horas-tienda" */
+const storeHours = (amount: string) => `${amount}${amount.endsWith("M") ? " de" : ""} horas-tienda`;
+/** "la del mar 10 feb, de 15:25 a 16:41 (1 h 16 min, −72,1 %)" */
+const costlyOne = (incident: CostedIncident) =>
+  `la del ${incident.day}, de ${incident.start} a ${incident.end} (${incident.duration}, ${drop(incident.dropPct)})`;
 
 /** "¿Qué pasó el Miércoles?" → "¿que paso el miercoles?" */
 const normalize = (text: string) =>
@@ -93,6 +99,7 @@ export function answerLocally(question: string, day: string | null): Answer {
     };
   }
   if (time) return target ? valueAt(target, time) : hourAverage(time);
+  if (days.length === 0 && has(/resumen (ejecutivo|del periodo|general|de todo)/)) return executive();
   if (has(/por que|causa|motivo|razon/)) {
     const found = incidents(target);
     return {
@@ -100,6 +107,7 @@ export function answerLocally(question: string, day: string | null): Answer {
       queries: found.queries,
     };
   }
+  if (has(/\bcost|impacto|horas?[ -]tienda|mas car[ao]|peor caida|mas grave/)) return impact(target);
   if (has(/caida|cayo|cayeron|incidente|falla|bajon|interrupcion|anomalia|problema/)) return incidents(target);
   if (has(/\bhoras?\b/)) return hourly(target, lowest);
   if (has(/\bdias?\b/) && has(/\b(mas|menos|mayor|menor|mejor|peor|cada|todos)\b/)) return daily(lowest);
@@ -157,6 +165,49 @@ function incidents(day: string | null): Answer {
   const list = data.incidents.map((incident) => `El ${incident.day}, ${describe(incident)}.`).join(" ");
   const where = day ? `el ${data.range}` : "en todo el periodo";
   return { text: `${detected(data.count)} ${where}. ${list}`, queries: [label] };
+}
+
+/** Cuánto costaron las caídas en horas-tienda, y cuál fue la más cara. */
+function impact(day: string | null): Answer {
+  const { label, data } = incidentsQuery(day);
+  const period = `≈ ${data.periodLostStoreHoursText}`;
+  const costliest = data.costliest;
+  if (!costliest) {
+    return {
+      text: `El ${data.range} no se detectaron caídas, así que no hubo horas-tienda perdidas. En todo el periodo se perdieron ${storeHours(period)} en ${plural(data.totalInPeriod, "caída", "caídas")}.`,
+      queries: [label],
+    };
+  }
+  let text: string;
+  if (data.count === 1) {
+    text = `La caída del ${costliest.day}, de ${costliest.start} a ${costliest.end} (${costliest.duration}, ${drop(costliest.dropPct)}), costó ≈ ${storeHours(costliest.lostStoreHoursText)}: el ${costliest.shareOfPeriodPct} % de las horas-tienda perdidas en todo el periodo (${period}).`;
+  } else {
+    const others = data.incidents
+      .filter((incident) => incident !== costliest)
+      .map((incident) => `${incident.day} ≈ ${incident.lostStoreHoursText} (${incident.shareOfPeriodPct} %)`)
+      .join(" y ");
+    text =
+      `Las ${data.count} caídas costaron ≈ ${storeHours(data.lostStoreHoursText)}. ` +
+      `La más cara fue ${costlyOne(costliest)}: ≈ ${storeHours(costliest.lostStoreHoursText)}, el ${costliest.shareOfPeriodPct} % del periodo. ` +
+      `Las otras: ${others}.`;
+  }
+  return { text: `${text} ${data.storeHoursRule}`, queries: [label] };
+}
+
+/** Resumen del periodo en 4 frases: pico, hora más fuerte, caídas y la más cara con su peso. */
+function executive(): Answer {
+  const summary = summaryQuery(null);
+  const { label, data } = incidentsQuery(null);
+  const s = summary.data;
+  const costliest = data.costliest!;
+  return {
+    text:
+      `Entre el 1 y el 11 de febrero hubo en promedio ${n(s.avg)} tiendas visibles, con un pico de ${n(s.peak.value)} el ${s.peak.day} a las ${s.peak.time}. ` +
+      `La hora más fuerte es las ${s.busiestHour.hour}, con ${n(s.busiestHour.avg)} en promedio. ` +
+      `${detected(data.count)}, que costaron ≈ ${storeHours(data.lostStoreHoursText)}. ` +
+      `La más cara fue ${costlyOne(costliest)}: ≈ ${storeHours(costliest.lostStoreHoursText)}, el ${costliest.shareOfPeriodPct} % del total.`,
+    queries: [summary.label, label],
+  };
 }
 
 function hourly(day: string | null, lowest: boolean): Answer {

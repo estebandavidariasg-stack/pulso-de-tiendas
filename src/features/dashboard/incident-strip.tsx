@@ -99,15 +99,15 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
   const single = incidents.length === 1;
 
   return (
-    <Quadrant id="incidents-title" title="Caídas" caption="Minuto a minuto y su costo en horas-tienda">
+    <Quadrant id="incidents-title" title="Caídas" caption="Minuto a minuto y su costo en horas-tienda" tone="summary">
       {incidents.length === 0 ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 py-4 text-center">
-          <span className="grid size-10 place-items-center rounded-full bg-status-ok/15 text-success">
+          <span className="grid size-10 place-items-center rounded-full bg-status-ok/25 text-status-ok">
             <CheckIcon aria-hidden className="size-5" />
           </span>
           <div className="space-y-0.5">
             <p className="text-sm font-medium">Sin caídas este día</p>
-            <p className="text-xs text-muted-foreground">Las tiendas se mantuvieron visibles todo el día.</p>
+            <p className="text-xs text-white/70">Las tiendas se mantuvieron visibles todo el día.</p>
           </div>
           <Button variant="outline" size="sm" className="pointer-coarse:h-11" onClick={() => onSelect(null)}>
             Ver todo el periodo
@@ -122,7 +122,7 @@ export function IncidentStrip({ day, incidents, onSelect }: IncidentStripProps) 
               <BentoCard key={incident.id} order={index + 7} className="h-full">
                 <article
                   aria-label={`Caída del ${formatDateTime(incident.start)}`}
-                  className="relative flex h-full flex-col gap-2 overflow-hidden rounded-lg border bg-card px-3 pt-2.5 pb-3"
+                  className="relative flex h-full flex-col gap-2 overflow-hidden rounded-lg border-transparent bg-card px-3 pt-2.5 pb-3 text-card-foreground shadow-md"
                 >
                   {/* Cuándo */}
                   <div className="flex items-center justify-between gap-2">

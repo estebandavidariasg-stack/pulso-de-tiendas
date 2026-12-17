@@ -97,6 +97,9 @@
   --status-ok: oklch(0.62 0.15 150);
   /* El rojo sobre la banda de tinta necesita más luz para leerse. */
   --status-high-on-ink: oklch(0.7 0.19 18);
+  /* Fondo de resumen: un azul profundo que pasa a violeta. Contrapeso frío para tanto naranja. */
+  --summary-from: oklch(0.28 0.07 262);
+  --summary-to: oklch(0.36 0.12 292);
   --border: oklch(0.885 0.025 75);
   --input: oklch(0.62 0.03 50);
   --ring: oklch(0.62 0.2 33);
@@ -143,7 +146,9 @@
   --status-high: oklch(0.68 0.19 15);
   --status-medium: oklch(0.83 0.15 80);
   --status-ok: oklch(0.74 0.15 150);
-  --status-high-on-ink: oklch(0.52 0.2 15);
+  --status-high-on-ink: oklch(0.7 0.19 18);
+  --summary-from: oklch(0.3 0.08 262);
+  --summary-to: oklch(0.38 0.13 292);
   --border: oklch(1 0.02 80 / 13%);
   --input: oklch(1 0.02 80 / 34%);
   --ring: oklch(0.7 0.19 35);
@@ -237,6 +242,11 @@
     color-mix(in oklch, var(--brand) 16%, transparent) 40%,
     transparent 70%
   );
+}
+
+/* Fondo de las piezas de resumen: indicadores y caídas. */
+.bg-summary {
+  background: linear-gradient(120deg, var(--summary-from), var(--summary-to));
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -27,6 +27,7 @@ function systemPrompt(day: string | null) {
     "Eres el asistente del tablero de disponibilidad de tiendas de Rappi. Respondes preguntas sobre los datos que muestra el tablero.",
     "Los datos son una sola métrica, synthetic_monitoring_visible_stores: cuántas tiendas de Rappi están visibles en la plataforma. Se midió cada 10 segundos del 1 al 11 de febrero de 2026. Todas las horas son de Colombia.",
     "El ciclo normal de cada día: la medición arranca hacia las 06:11, el pico va de las 14:00 a las 17:00 y cada noche hay un cierre programado entre las 23:00 y las 00:06, que no es una caída. De 00:06 a 06:11 no hay medición.",
+    "Las horas-tienda perdidas miden el impacto de una caída: cuántas tiendas dejaron de verse frente al nivel previo, multiplicado por el tiempo que faltaron. Son una estimación. Cuando pregunten por impacto, costo o la caída más cara, usa las horas-tienda de get_incidents y su peso en el total.",
     `El usuario tiene filtrado en el tablero: ${filter}. Si la pregunta no trae fecha, se refiere a ese filtro.`,
     [
       "Reglas:",

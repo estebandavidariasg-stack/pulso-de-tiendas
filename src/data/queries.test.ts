@@ -102,7 +102,19 @@ describe("consultas sobre los datos", () => {
     ]);
     const quiet = incidentsQuery("2026-02-02");
     expect(quiet.label).toBe("Caídas del lun 2 feb");
-    expect(quiet.data).toMatchObject({ count: 0, totalInPeriod: 3 });
+    expect(quiet.data).toMatchObject({ count: 0, totalInPeriod: 3, costliest: null, lostStoreHours: 0 });
+  });
+
+  it("da las horas-tienda perdidas de cada caída y cuál fue la más cara", () => {
+    const { data } = incidentsQuery(null);
+    expect(data.incidents.map((item) => [item.lostStoreHoursText, item.shareOfPeriodPct])).toEqual([
+      ["145 mil", 3],
+      ["200 mil", 4],
+      ["4,4 M", 93],
+    ]);
+    expect(data.costliest).toMatchObject({ day: "mar 10 feb", lostStoreHoursText: "4,4 M" });
+    expect(data.lostStoreHoursText).toBe("4,7 M");
+    expect(incidentsQuery("2026-02-10").data).toMatchObject({ lostStoreHoursText: "4,4 M", periodLostStoreHoursText: "4,7 M" });
   });
 
   it("compara dos días", () => {

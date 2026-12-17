@@ -30,6 +30,7 @@ import { useChartDraw } from "./motion";
 import { Legend, TooltipBox } from "./panel";
 
 const MINUTE = 60_000;
+const WEEK = 7 * 24 * 60 * MINUTE;
 const HOUR = 60 * MINUTE;
 /** La lupa no acerca a menos de media hora. */
 const MIN_SPAN = 30 * 60_000;
@@ -40,7 +41,7 @@ const PLOT_RIGHT = 8;
 const PERIOD_STEP_MINUTES = 20;
 
 /** Un punto de la gráfica. Cuando `avg` es `null` la línea se corta: ahí no hubo medición. */
-type ChartPoint = { t: number; avg: number | null; range: [number, number] | null };
+type ChartPoint = { t: number; avg: number | null; range: [number, number] | null; prev?: number | null };
 
 const config = {
   avg: { label: "Tiendas visibles", color: "var(--chart-1)" },
@@ -137,7 +138,11 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
   const stepMinutes = detailed ? dataset.meta.bucketMinutes : PERIOD_STEP_MINUTES;
   const stepMs = stepMinutes * MINUTE;
   const series = detailed ? fullSeries : downsample(fullSeries, stepMs);
-  const points = withBreaks(series, stepMs);
+  // Esperado vs. real: con un día filtrado, el mismo día de la semana anterior corrido 7 días.
+  const prevDay = day ? dayKey(Date.parse(`${day}T12:00:00-05:00`) - WEEK) : null;
+  const hasPrev = prevDay !== null && dataset.days.some((item) => item.day === prevDay);
+  const prevByTime = new Map(hasPrev ? seriesFor(prevDay).map((point) => [point.t + WEEK, point.avg]) : []);
+  const points = withBreaks(series, stepMs).map((point) => ({ ...point, prev: prevByTime.get(point.t) ?? null }));
   const showClock = day !== null || span < 2 * 24 * HOUR;
   // Con zoom de varios días, cada marca dice día y hora para que no se repita "dom 8, dom 8".
   const tickLabel = showClock ? formatClock : zoomed ? (t: number) => `${shortDay(t)} ${formatClock(t)}` : shortDay;
@@ -201,6 +206,7 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
     { label: `Promedio cada ${stepMinutes} min`, swatch: "line" },
   ];
   if (day) legend.push({ label: "Entre el mínimo y el máximo", swatch: "band" });
+  if (hasPrev) legend.push({ label: `Mismo día, semana anterior (${formatDay(prevDay)})`, swatch: "prev" });
   legend.push({ label: "Caída detectada", swatch: "drop" });
   if (gaps.length > 0) legend.push({ label: "Sin medición", swatch: "gap" });
 
@@ -302,6 +308,20 @@ export function TimelineChart({ day, incidents }: TimelineChartProps) {
                 activeDot={false}
                 {...draw}
               />
+              {hasPrev && (
+                <Line
+                  key={`prev-${day}`}
+                  dataKey="prev"
+                  type="linear"
+                  stroke="var(--muted-foreground)"
+                  strokeWidth={1.25}
+                  strokeDasharray="4 3"
+                  dot={false}
+                  activeDot={false}
+                  connectNulls={false}
+                  {...draw}
+                />
+              )}
               <Line
                 key={`avg-${day}`}
                 dataKey="avg"

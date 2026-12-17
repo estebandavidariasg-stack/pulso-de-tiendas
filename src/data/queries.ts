@@ -1,6 +1,7 @@
 import type { Incident } from "@/contracts";
 import {
   dayKey,
+  formatAmount,
   formatClock,
   formatDateTime,
   formatDay,
@@ -8,7 +9,7 @@ import {
   formatHour,
   hourOf,
 } from "@/lib/format";
-import { dataset, summarize } from "./availability";
+import { dataset, lostStoreHours, summarize } from "./availability";
 
 // Consultas sobre los datos de disponibilidad. Las usan las herramientas de Claude
 // (src/server/chat-tools.ts) y el motor local sin IA (./local-answer.ts): por eso los dos
@@ -150,19 +151,40 @@ export function valueAtQuery(day: string, time: string) {
   return { label, data: { found: false as const, reason } };
 }
 
-/** Caídas detectadas en un día, o en todo el periodo si `day` es `null`. */
+const STORE_HOURS_RULE =
+  "Horas-tienda perdidas: cuántas tiendas dejaron de verse frente al nivel previo, multiplicado por el tiempo que faltaron. Es una estimación del impacto.";
+const PERIOD_LOST_STORE_HOURS = dataset.incidents.reduce((total, incident) => total + lostStoreHours(incident), 0);
+
+/** Caídas detectadas en un día, o en todo el periodo si `day` es `null`, con su costo en horas-tienda. */
 export function incidentsQuery(day: string | null) {
-  const incidents = day
-    ? dataset.incidents.filter((incident) => incident.day === day)
-    : dataset.incidents;
+  const incidents = (
+    day ? dataset.incidents.filter((incident) => incident.day === day) : dataset.incidents
+  ).map((incident) => {
+    const lost = lostStoreHours(incident);
+    return {
+      ...describeIncident(incident),
+      lostStoreHours: Math.round(lost),
+      lostStoreHoursText: formatAmount(lost),
+      /** Peso de esta caída en las horas-tienda perdidas de todo el periodo, en %. */
+      shareOfPeriodPct: Math.round((lost / PERIOD_LOST_STORE_HOURS) * 100),
+    };
+  });
+  const lost = incidents.reduce((total, incident) => total + incident.lostStoreHours, 0);
   return {
     label: day ? `Caídas del ${formatDay(day)}` : "Caídas detectadas",
     data: {
       range: day ? formatDay(day) : PERIOD,
       count: incidents.length,
-      incidents: incidents.map(describeIncident),
+      incidents,
+      /** La caída que más horas-tienda costó. */
+      costliest: [...incidents].sort((a, b) => b.lostStoreHours - a.lostStoreHours)[0] ?? null,
+      lostStoreHours: lost,
+      lostStoreHoursText: formatAmount(lost),
       totalInPeriod: dataset.incidents.length,
+      periodLostStoreHours: Math.round(PERIOD_LOST_STORE_HOURS),
+      periodLostStoreHoursText: formatAmount(PERIOD_LOST_STORE_HOURS),
       rule: INCIDENT_RULE,
+      storeHoursRule: STORE_HOURS_RULE,
     },
   };
 }

@@ -56,7 +56,7 @@ export const tools: Anthropic.Tool[] = [
   {
     name: "get_incidents",
     description:
-      "Caídas detectadas en un día o en todo el periodo: inicio, fin, duración, nivel previo, mínimo, porcentaje de caída y severidad, más la regla con la que se detectan. Úsala para «¿cuántas caídas hubo?» o «¿cuál fue la peor?».",
+      "Caídas detectadas en un día o en todo el periodo: inicio, fin, duración, nivel previo, mínimo, porcentaje de caída y severidad, más la regla con la que se detectan. Trae también las horas-tienda perdidas de cada caída (número y texto), su peso en % sobre el total del periodo, el total y cuál fue la más cara (`costliest`). Úsala para «¿cuántas caídas hubo?», «¿cuál fue la peor o la más cara?» o «¿cuánto costó la caída?».",
     input_schema: { type: "object", properties: { day: optionalDayProperty } },
   },
   {

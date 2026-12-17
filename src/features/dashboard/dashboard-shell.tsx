@@ -2,11 +2,13 @@
 
 import { MotionConfig, motion } from "motion/react";
 import { useState } from "react";
-import { dataset, summarize } from "@/data/availability";
+import { dataset, lostStoreHours, summarize } from "@/data/availability";
 import { ChatLauncher } from "@/features/chat/chat-launcher";
 import { RappiLogo } from "@/components/rappi-logo";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { formatDay, formatDayLong } from "@/lib/format";
+import { DownloadIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { formatClock, formatDateTime, formatDay, formatDayLong, formatHour } from "@/lib/format";
 import { DayCalendar } from "./day-calendar";
 import { DayFilter } from "./day-filter";
 import { IncidentStrip } from "./incident-strip";
@@ -58,14 +60,52 @@ function scopeLabel(day: string | null) {
   return `Del ${Number(firstDay.slice(8))} al ${lastLabel} de ${firstDay.slice(0, 4)}`;
 }
 
+/** Descarga el resumen del filtro en CSV: indicadores y caídas con sus horas-tienda. */
+function downloadSummary(day: string | null) {
+  const summary = summarize(day);
+  const rows: (string | number)[][] = [
+    ["Pulso de tiendas", scopeLabel(day)],
+    [],
+    ["Indicador", "Valor", "Detalle"],
+    ["Pico", summary.peak.value, formatDateTime(summary.peak.at)],
+    ["Promedio", summary.avg, "tiendas visibles"],
+    ["Hora más fuerte", formatHour(summary.busiestHour.hour), `${summary.busiestHour.avg} en promedio`],
+    ["Caídas detectadas", summary.incidents.length, ""],
+    [],
+    ["Caída", "Fin", "Duración (min)", "Caída (%)", "Nivel previo", "Mínimo", "Severidad", "Horas-tienda perdidas"],
+    ...summary.incidents.map((incident) => [
+      formatDateTime(incident.start),
+      formatClock(incident.end),
+      incident.durationMinutes,
+      incident.dropPct,
+      incident.baseline,
+      incident.lowest,
+      incident.severity,
+      Math.round(lostStoreHours(incident)),
+    ]),
+  ];
+  const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(";")).join("\n");
+  // La marca BOM hace que Excel lea bien las tildes.
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `pulso-de-tiendas-${day ?? "periodo"}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 /** Título y el alcance del filtro, en una línea. Las gráficas dicen el resto. */
 function TitleRow({ day }: { day: string | null }) {
   return (
-    <motion.header {...enter(0)} className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+    <motion.header {...enter(0)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <h1 className="font-display text-4xl leading-none tracking-wide">Disponibilidad de tiendas</h1>
       <p className="text-sm text-muted-foreground" aria-live="polite">
         {scopeLabel(day)}
       </p>
+      <Button variant="outline" size="sm" className="ml-auto pointer-coarse:h-11" onClick={() => downloadSummary(day)}>
+        <DownloadIcon aria-hidden />
+        Descargar resumen
+      </Button>
     </motion.header>
   );
 }
