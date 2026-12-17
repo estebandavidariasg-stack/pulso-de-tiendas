@@ -9,6 +9,11 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  /* Titulares y cifras grandes. Úsala con la clase `font-display`. */
+  --font-display: var(--font-bebas), "Arial Narrow", ui-sans-serif, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-ink: var(--ink);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,45 +55,48 @@
 }
 
 /*
- * COLOR DE MARCA: cambia solo estos dos números.
- *   --brand-h  tono:       25 rojo, 60 ámbar, 150 verde, 195 turquesa, 245 azul, 290 violeta, 350 rosa
- *   --brand-c  intensidad: 0.05 discreta, 0.12 normal, 0.16 fuerte
- * La luminosidad queda fija para que el texto conserve buen contraste.
+ * IDENTIDAD: papel crema, tinta cálida y el naranja de Rappi.
+ *   --brand    naranja vivo para franjas, cifras grandes y gráficas (no para texto pequeño)
+ *   --primary  el mismo tono, más oscuro, para botones con texto blanco (contraste AA)
+ *   --ink      tinta: marca lo excepcional (las caídas) sobre el naranja
  */
 :root {
   --brand-h: 35;
-  --brand-c: 0.16;
 
   color-scheme: light;
   --radius: 0.625rem;
 
-  --background: oklch(0.982 0.003 var(--brand-h));
-  --foreground: oklch(0.21 0.015 var(--brand-h));
-  --card: oklch(1 0 0);
+  --brand: oklch(0.66 0.235 33);
+  --brand-foreground: oklch(0.99 0.01 80);
+  --ink: oklch(0.24 0.035 35);
+
+  --background: oklch(0.968 0.02 82);
+  --foreground: oklch(0.24 0.035 35);
+  --card: oklch(0.993 0.008 82);
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: oklch(0.993 0.008 82);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.47 var(--brand-c) var(--brand-h));
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.95 0.006 var(--brand-h));
-  --secondary-foreground: oklch(0.28 0.02 var(--brand-h));
-  --muted: oklch(0.955 0.005 var(--brand-h));
-  --muted-foreground: oklch(0.47 0.015 var(--brand-h));
-  --accent: oklch(0.94 0.02 var(--brand-h));
-  --accent-foreground: oklch(0.32 0.07 var(--brand-h));
+  --primary: oklch(0.575 0.215 32);
+  --primary-foreground: oklch(0.99 0.01 80);
+  --secondary: oklch(0.935 0.028 78);
+  --secondary-foreground: oklch(0.3 0.04 35);
+  --muted: oklch(0.94 0.022 80);
+  --muted-foreground: oklch(0.46 0.035 40);
+  --accent: oklch(0.92 0.045 55);
+  --accent-foreground: oklch(0.34 0.09 35);
   --destructive: oklch(0.51 0.19 27);
   --success: oklch(0.45 0.11 150);
   --warning: oklch(0.48 0.1 65);
-  --border: oklch(0.905 0.006 var(--brand-h));
-  --input: oklch(0.65 0.012 var(--brand-h));
-  --ring: oklch(0.55 var(--brand-c) var(--brand-h));
+  --border: oklch(0.885 0.025 75);
+  --input: oklch(0.62 0.03 50);
+  --ring: oklch(0.62 0.2 33);
 
-  /* Gráficas: orden fijo, validado para daltonismo. No depende del color de marca. */
-  --chart-1: #257de0;
-  --chart-2: #f47230;
-  --chart-3: #00b894;
-  --chart-4: #f2a600;
-  --chart-5: #ee7fac;
+  /* Gráficas, en este orden: naranja de marca, tinta, verde, ámbar y rosa. */
+  --chart-1: #ff441f;
+  --chart-2: #3d2018;
+  --chart-3: #0e9f8a;
+  --chart-4: #e3a008;
+  --chart-5: #d9527f;
 
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
@@ -103,30 +111,34 @@
 .dark {
   color-scheme: dark;
 
-  --background: oklch(0.175 0.008 var(--brand-h));
-  --foreground: oklch(0.95 0.004 var(--brand-h));
-  --card: oklch(0.22 0.01 var(--brand-h));
-  --popover: oklch(0.25 0.011 var(--brand-h));
-  --primary: oklch(0.76 calc(var(--brand-c) * 0.85) var(--brand-h));
-  --primary-foreground: oklch(0.19 0.03 var(--brand-h));
-  --secondary: oklch(0.285 0.012 var(--brand-h));
-  --secondary-foreground: oklch(0.94 0.004 var(--brand-h));
-  --muted: oklch(0.265 0.011 var(--brand-h));
-  --muted-foreground: oklch(0.73 0.012 var(--brand-h));
-  --accent: oklch(0.31 0.03 var(--brand-h));
-  --accent-foreground: oklch(0.92 0.03 var(--brand-h));
+  --brand: oklch(0.68 0.225 34);
+  --brand-foreground: oklch(0.99 0.01 80);
+  --ink: oklch(0.95 0.02 80);
+
+  --background: oklch(0.185 0.018 40);
+  --foreground: oklch(0.95 0.02 80);
+  --card: oklch(0.232 0.022 40);
+  --popover: oklch(0.26 0.024 40);
+  --primary: oklch(0.7 0.2 35);
+  --primary-foreground: oklch(0.17 0.03 35);
+  --secondary: oklch(0.29 0.025 40);
+  --secondary-foreground: oklch(0.94 0.02 80);
+  --muted: oklch(0.27 0.022 40);
+  --muted-foreground: oklch(0.74 0.03 60);
+  --accent: oklch(0.33 0.05 40);
+  --accent-foreground: oklch(0.93 0.04 70);
   --destructive: oklch(0.74 0.15 22);
   --success: oklch(0.79 0.14 150);
   --warning: oklch(0.82 0.13 78);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 34%);
-  --ring: oklch(0.7 calc(var(--brand-c) * 0.85) var(--brand-h));
+  --border: oklch(1 0.02 80 / 13%);
+  --input: oklch(1 0.02 80 / 34%);
+  --ring: oklch(0.7 0.19 35);
 
-  --chart-1: #338ced;
-  --chart-2: #e76624;
-  --chart-3: #00a888;
-  --chart-4: #d28e05;
-  --chart-5: #e24d8b;
+  --chart-1: #ff5a36;
+  --chart-2: #f3e6d8;
+  --chart-3: #19b39b;
+  --chart-4: #e9b02f;
+  --chart-5: #e56b95;
 }
 
 @layer base {

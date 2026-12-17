@@ -14,6 +14,14 @@ const hanken = localFont({
   display: "swap",
 });
 
+// Titulares: Bebas Neue, alta y condensada. Solo trae mayúsculas.
+const bebas = localFont({
+  src: "../fonts/bebas-neue-latin-400-normal.woff2",
+  variable: "--font-bebas",
+  weight: "400",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s · ${site.name}` },
   description: site.description,
@@ -23,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${hanken.variable} h-full antialiased`}
+      className={`${hanken.variable} ${bebas.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col">
