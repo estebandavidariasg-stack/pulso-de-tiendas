@@ -57,3 +57,10 @@ export function lostStoreHours(incident: Incident): number {
     .reduce((total, point) => total + Math.max(0, incident.baseline - point.value), 0);
   return missingStoreMinutes / 60;
 }
+
+/** La caída más grave de un día: "alta", "media" o `null` si no hubo. Colorea los puntos del semáforo. */
+export function severityOf(day: string): Incident["severity"] | null {
+  const severities = dataset.incidents.filter((incident) => incident.day === day).map((incident) => incident.severity);
+  if (severities.includes("alta")) return "alta";
+  return severities.length > 0 ? "media" : null;
+}

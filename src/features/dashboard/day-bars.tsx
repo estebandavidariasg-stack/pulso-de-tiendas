@@ -3,7 +3,7 @@
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { dataset } from "@/data/availability";
+import { dataset, severityOf } from "@/data/availability";
 import { formatCompact, formatDay, formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { DaysTable } from "./days-table";
@@ -42,6 +42,7 @@ export function DayBars({ day, onSelect }: DayBarsProps) {
           {dataset.days.map((item, index) => {
             const selected = item.day === day;
             const incomplete = item.day === lastDay;
+            const severity = severityOf(item.day);
             const [weekday, number] = formatDay(item.day).split(" ");
             return (
               <li key={item.day} className="flex min-w-0 flex-1">
@@ -82,7 +83,10 @@ export function DayBars({ day, onSelect }: DayBarsProps) {
                   </span>
                   <span
                     aria-hidden
-                    className={cn("size-1.5 rounded-full", item.incidents > 0 ? "bg-foreground" : "bg-transparent")}
+                    className={cn(
+                      "size-1.5 rounded-full",
+                      severity === "alta" ? "bg-status-high" : severity === "media" ? "bg-status-medium" : "bg-transparent",
+                    )}
                   />
                 </button>
               </li>

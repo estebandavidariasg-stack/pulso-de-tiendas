@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
-import { dataset } from "@/data/availability";
+import { dataset, severityOf } from "@/data/availability";
 import { formatDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { DURATION, EASE } from "./motion";
@@ -12,8 +12,8 @@ type ChipProps = {
   label: string;
   /** Nombre accesible, cuando hace falta decir más que el texto. */
   name?: string;
-  /** Punto que marca un día con caída. */
-  marked?: boolean;
+  /** Punto del semáforo: la caída más grave del día. */
+  marked?: "alta" | "media" | null;
   onClick: () => void;
 };
 
@@ -45,7 +45,10 @@ function Chip({ selected, label, name, marked, onClick }: ChipProps) {
         {marked && (
           <span
             aria-hidden
-            className={cn("size-1.5 rounded-full", selected ? "bg-primary-foreground" : "bg-foreground")}
+            className={cn(
+              "size-1.5 rounded-full",
+              selected ? "bg-primary-foreground" : marked === "alta" ? "bg-status-high" : "bg-status-medium",
+            )}
           />
         )}
       </span>
@@ -72,7 +75,7 @@ export function DayFilter({ day, onChange }: DayFilterProps) {
             label={formatDay(item.day)}
             // El punto solo se ve: el nombre del botón lo dice con palabras.
             name={item.incidents > 0 ? `${formatDay(item.day)}, con caída` : undefined}
-            marked={item.incidents > 0}
+            marked={severityOf(item.day)}
             onClick={() => onChange(item.day)}
           />
         ))}

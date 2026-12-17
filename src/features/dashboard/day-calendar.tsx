@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { dataset } from "@/data/availability";
+import { dataset, severityOf } from "@/data/availability";
 import { formatDay } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { DURATION, EASE } from "./motion";
@@ -126,7 +126,11 @@ export function DayCalendar({ day, onChange }: DayCalendarProps) {
                       aria-hidden
                       className={cn(
                         "absolute bottom-1 size-1 rounded-full",
-                        selected ? "bg-primary-foreground" : "bg-foreground",
+                        selected
+                          ? "bg-primary-foreground"
+                          : severityOf(cell.key) === "alta"
+                            ? "bg-status-high"
+                            : "bg-status-medium",
                       )}
                     />
                   )}
@@ -139,8 +143,12 @@ export function DayCalendar({ day, onChange }: DayCalendarProps) {
 
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="size-1.5 rounded-full bg-foreground" />
-          Día con caída
+          <span aria-hidden className="size-1.5 rounded-full bg-status-high" />
+          Caída alta
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="size-1.5 rounded-full bg-status-medium" />
+          Media
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="text-muted-foreground/50 tabular-nums">12</span>

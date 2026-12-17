@@ -76,7 +76,7 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
               <p
                 className={cn(
                   "font-display text-4xl leading-[0.9] tabular-nums sm:text-[2.75rem]",
-                  !card.alert && "text-brand",
+                  !card.alert && (card.label === "Caídas detectadas" ? "text-success" : "text-brand"),
                 )}
               >
                 <CountUp value={card.value} format={card.format} />
