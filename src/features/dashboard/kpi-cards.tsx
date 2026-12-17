@@ -2,6 +2,7 @@
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import type { RangeSummary } from "@/contracts";
+import { dataset, severityOf } from "@/data/availability";
 import {
   formatClock,
   formatDateTime,
@@ -16,14 +17,68 @@ import { CountUp } from "./motion";
 /** Tiempo con el cursor encima antes de que aparezca la explicación. */
 const EXPLAIN_DELAY_MS = 3000;
 
+/** Línea mínima de tendencia: un valor por día (o por hora). El punto marca el día filtrado. */
+function Trend({ values, highlight }: { values: number[]; highlight: number | null }) {
+  const max = Math.max(...values);
+  const x = (index: number) => (index / (values.length - 1)) * 100;
+  const y = (value: number) => 26 - (value / max) * 22;
+  const line = values.map((value, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(value).toFixed(1)}`).join(" ");
+  return (
+    <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden className="h-7 w-full overflow-visible text-brand">
+      <path d={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      {highlight !== null && (
+        <circle cx={x(highlight)} cy={y(values[highlight])} r="2.5" className="fill-foreground" vectorEffect="non-scaling-stroke" />
+      )}
+    </svg>
+  );
+}
+
+/** Caídas por día como barras finas con el color del semáforo. */
+function DropBars({ highlight }: { highlight: number | null }) {
+  return (
+    <div aria-hidden className="flex h-7 items-end gap-1">
+      {dataset.days.map((item, index) => {
+        const severity = severityOf(item.day);
+        return (
+          <span
+            key={item.day}
+            className={cn(
+              "flex-1 rounded-[1px]",
+              severity === "alta" ? "h-full bg-status-high" : severity === "media" ? "h-2/3 bg-status-medium" : "h-1 bg-status-ok/50",
+              highlight !== null && highlight !== index && "opacity-35",
+            )}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+/** "+4,0 % vs. el periodo", en verde si sube y en rojo si baja. */
+function Versus({ value, reference }: { value: number; reference: number }) {
+  const change = (value / reference - 1) * 100;
+  return (
+    <span className={cn("font-medium", change >= 0 ? "text-success" : "text-destructive")}>
+      {change >= 0 ? "▲" : "▼"} {formatPercent(Math.abs(change))}
+      <span className="font-normal text-muted-foreground"> vs. el periodo</span>
+    </span>
+  );
+}
+
 /**
- * Los cuatro indicadores del filtro, en una sola banda. Las cifras cuentan hasta su nuevo valor al
- * filtrar, y cada uno se explica si se deja el cursor encima unos segundos.
+ * Los cuatro indicadores del filtro, en una sola banda. Cada uno lleva su tendencia en los 11 días
+ * y, con un día filtrado, su comparación con el periodo. Se explican al dejar el cursor encima.
  */
 export function KpiCards({ summary }: { summary: RangeSummary }) {
   const { peak, avg, busiestHour, incidents } = summary;
   const worstDrop = Math.max(0, ...incidents.map((incident) => incident.dropPct));
   const scope = summary.day ? "de este día" : "de los 11 días";
+  const dayIndex = summary.day ? dataset.days.findIndex((item) => item.day === summary.day) : null;
+  const hours = Array.from({ length: 24 }, (_, hour) =>
+    summary.day
+      ? (dataset.heatmap.find((cell) => cell.day === summary.day && cell.hour === hour)?.avg ?? 0)
+      : (dataset.hours.find((item) => item.hour === hour)?.avg ?? 0),
+  );
 
   const cards = [
     {
@@ -31,14 +86,20 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
       value: peak.value,
       format: formatNumber,
       // Con un día filtrado basta la hora; en todo el periodo hace falta el día.
-      detail: summary.day ? `a las ${formatClock(peak.at)}` : formatDateTime(peak.at),
-      explain: `El momento ${scope} con más tiendas de Rappi visibles en la app al mismo tiempo.`,
+      detail: summary.day ? (
+        <Versus value={peak.value} reference={dataset.meta.peak.value} />
+      ) : (
+        formatDateTime(peak.at)
+      ),
+      chart: <Trend values={dataset.days.map((item) => item.max)} highlight={dayIndex} />,
+      explain: `El momento ${scope} con más tiendas de Rappi visibles en la app al mismo tiempo${summary.day ? `, a las ${formatClock(peak.at)}` : ""}.`,
     },
     {
       label: "Promedio",
       value: avg,
       format: formatNumber,
-      detail: "tiendas visibles",
+      detail: summary.day ? <Versus value={avg} reference={dataset.meta.avg} /> : "tiendas visibles",
+      chart: <Trend values={dataset.days.map((item) => item.avg)} highlight={dayIndex} />,
       explain: `Cuántas tiendas había visibles, en promedio, en las horas con medición ${scope}.`,
     },
     {
@@ -46,6 +107,7 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
       value: busiestHour.hour,
       format: formatHour,
       detail: `${formatNumber(busiestHour.avg)} en promedio`,
+      chart: <Trend values={hours} highlight={busiestHour.hour} />,
       explain: `La hora del día que, en promedio, tuvo más tiendas visibles ${scope}.`,
     },
     {
@@ -56,6 +118,7 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
         incidents.length > 0
           ? `la mayor, −${formatPercent(worstDrop)}`
           : "ninguna en este filtro",
+      chart: <DropBars highlight={dayIndex} />,
       explain:
         "Bajas repentinas de más del 20 % frente a los 10 minutos anteriores. Rojo: hubo una caída alta; ámbar: solo medias; verde: ninguna.",
       // El número de caídas lleva el color del semáforo.
@@ -82,22 +145,23 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
                     role="group"
                     aria-label={card.label}
                     tabIndex={0}
-                    className="h-full space-y-1 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+                    className="grid h-full grid-cols-[minmax(0,1fr)_5.5rem] items-end gap-x-3 gap-y-1 px-4 py-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
                   />
                 }
               >
-                <p className="text-[0.6875rem] font-semibold tracking-widest text-muted-foreground uppercase">
+                <p className="col-span-2 text-[0.6875rem] font-semibold tracking-widest text-muted-foreground uppercase">
                   {card.label}
                 </p>
                 <p
                   className={cn(
-                    "font-display text-[2.25rem] leading-none tabular-nums",
+                    "text-[1.625rem] leading-none font-semibold tracking-tight tabular-nums",
                     card.alert !== undefined && dropTone,
                   )}
                 >
                   <CountUp value={card.value} format={card.format} />
                 </p>
-                <p className="text-xs text-muted-foreground tabular-nums">{card.detail}</p>
+                <div className="self-center">{card.chart}</div>
+                <p className="col-span-2 truncate text-xs text-muted-foreground tabular-nums">{card.detail}</p>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-64 flex-col items-start gap-1 px-3 py-2.5 text-left">
                 <span className="font-semibold">{card.label}</span>
