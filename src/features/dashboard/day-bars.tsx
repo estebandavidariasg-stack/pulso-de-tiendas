@@ -37,7 +37,8 @@ export function DayBars({ day, onSelect }: DayBarsProps) {
       {asTable ? (
         <DaysTable day={day} onSelect={onSelect} />
       ) : (
-        <ul aria-label="Promedio de tiendas visibles por día" className="flex h-full gap-1.5">
+        // En computador deja libre la esquina del botón del asistente.
+        <ul aria-label="Promedio de tiendas visibles por día" className="flex h-full gap-1.5 lg:pr-14">
           {dataset.days.map((item, index) => {
             const selected = item.day === day;
             const incomplete = item.day === lastDay;

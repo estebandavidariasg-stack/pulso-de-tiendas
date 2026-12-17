@@ -36,7 +36,7 @@ function Sidebar({ day, onChange }: { day: string | null; onChange: (day: string
 
       <DayCalendar day={day} onChange={onChange} />
 
-      <div className="mt-auto space-y-1 border-t pt-4 pb-20 text-xs text-muted-foreground">
+      <div className="mt-auto space-y-1 border-t pt-4 text-xs text-muted-foreground">
         <p>
           <span className="font-medium text-foreground">Horas-tienda:</span> tiendas que dejaron de
           verse × el tiempo que duró.

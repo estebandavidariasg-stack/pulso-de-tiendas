@@ -54,7 +54,7 @@ export function ChatLauncher({ day }: { day: string | null }) {
         id="asistente"
         inert={!open}
         aria-hidden={!open}
-        className="fixed inset-x-2 bottom-24 z-50 h-[min(38rem,calc(100dvh-8rem))] origin-bottom-right sm:inset-x-auto sm:right-6 sm:w-[24rem] lg:right-auto lg:bottom-5 lg:left-[18.75rem] lg:h-[min(40rem,calc(100dvh-2.5rem))] lg:w-[26rem] lg:origin-bottom-left"
+        className="fixed inset-x-2 bottom-24 z-50 h-[min(38rem,calc(100dvh-8rem))] origin-bottom-right sm:inset-x-auto sm:right-6 sm:w-[24rem]"
         initial={false}
         animate={
           open
@@ -70,7 +70,7 @@ export function ChatLauncher({ day }: { day: string | null }) {
         {hint && !open && (
           <motion.p
             aria-hidden="true"
-            className="fixed right-4 bottom-23 z-50 rounded-full bg-ink px-3 py-1.5 text-sm whitespace-nowrap text-background shadow-lg sm:right-6 sm:bottom-25 lg:hidden"
+            className="fixed right-4 bottom-23 z-50 rounded-full bg-ink px-3 py-1.5 text-sm whitespace-nowrap text-background shadow-lg sm:right-6 sm:bottom-25"
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 8 }}
@@ -90,7 +90,7 @@ export function ChatLauncher({ day }: { day: string | null }) {
           setOpen((current) => !current);
           setHint(false);
         }}
-        className="fixed right-4 bottom-4 z-50 flex size-16 items-center justify-center gap-3 rounded-full bg-brand text-brand-foreground shadow-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/50 sm:right-6 sm:bottom-6 lg:right-auto lg:bottom-5 lg:left-5 lg:h-14 lg:w-[15rem] lg:justify-start lg:rounded-xl lg:px-4 lg:shadow-md"
+        className="fixed right-4 bottom-4 z-50 grid size-16 place-items-center rounded-full bg-brand text-brand-foreground shadow-xl outline-none focus-visible:ring-4 focus-visible:ring-ring/50 sm:right-6 sm:bottom-6"
         initial={{ scale: 0, rotate: -45 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 300, damping: 16, delay: 0.5 }}
@@ -136,9 +136,6 @@ export function ChatLauncher({ day }: { day: string | null }) {
             </motion.span>
           )}
         </AnimatePresence>
-        <span className="hidden text-sm font-semibold lg:inline">
-          {open ? "Cerrar el asistente" : "Pregúntale a los datos"}
-        </span>
       </motion.button>
     </>
   );

@@ -64,7 +64,7 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
     >
       {cards.map((card) => (
         <div key={card.label} role="group" aria-label={card.label} className="space-y-1 px-4 py-3">
-          <p className="text-xs text-muted-foreground">{card.label}</p>
+          <p className="text-[0.6875rem] font-semibold tracking-widest text-muted-foreground uppercase">{card.label}</p>
           <p
             className={cn(
               "font-display text-[2.25rem] leading-none tabular-nums",
