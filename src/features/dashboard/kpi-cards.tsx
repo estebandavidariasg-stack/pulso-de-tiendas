@@ -27,7 +27,7 @@ function Trend({ values, highlight }: { values: number[]; highlight: number | nu
     <svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden className="h-7 w-full overflow-visible text-brand">
       <path d={line} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       {highlight !== null && (
-        <circle cx={x(highlight)} cy={y(values[highlight])} r="2.5" className="fill-foreground" vectorEffect="non-scaling-stroke" />
+        <circle cx={x(highlight)} cy={y(values[highlight])} r="2.5" className="fill-background" vectorEffect="non-scaling-stroke" />
       )}
     </svg>
   );
@@ -58,9 +58,9 @@ function DropBars({ highlight }: { highlight: number | null }) {
 function Versus({ value, reference }: { value: number; reference: number }) {
   const change = (value / reference - 1) * 100;
   return (
-    <span className={cn("font-medium", change >= 0 ? "text-success" : "text-destructive")}>
+    <span className={cn("font-medium", change >= 0 ? "text-status-ok" : "text-status-high-on-ink")}>
       {change >= 0 ? "▲" : "▼"} {formatPercent(Math.abs(change))}
-      <span className="font-normal text-muted-foreground"> vs. el periodo</span>
+      <span className="font-normal text-background/70"> vs. el periodo</span>
     </span>
   );
 }
@@ -131,11 +131,11 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
     : incidents.length > 0
       ? "media"
       : null;
-  const dropTone = worst === "alta" ? "text-status-high" : worst === "media" ? "text-warning" : "text-success";
+  const dropTone = worst === "alta" ? "text-status-high-on-ink" : worst === "media" ? "text-status-medium" : "text-status-ok";
 
   return (
     <TooltipProvider delay={EXPLAIN_DELAY_MS}>
-      <BentoGrid className="grid grid-cols-2 overflow-hidden rounded-lg border bg-card xl:grid-cols-4 [&>*]:border-border max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r">
+      <BentoGrid className="grid grid-cols-2 overflow-hidden rounded-lg bg-ink text-background xl:grid-cols-4 [&>*]:border-background/15 max-xl:[&>*:nth-child(odd)]:border-r max-xl:[&>*:nth-child(-n+2)]:border-b xl:[&>*:not(:last-child)]:border-r">
         {cards.map((card, index) => (
           <BentoCard key={card.label} order={index + 2} className="rounded-none">
             <Tooltip>
@@ -149,19 +149,19 @@ export function KpiCards({ summary }: { summary: RangeSummary }) {
                   />
                 }
               >
-                <p className="col-span-2 text-[0.6875rem] font-semibold tracking-widest text-muted-foreground uppercase">
+                <p className="col-span-2 text-[0.6875rem] font-semibold tracking-widest text-background/70 uppercase">
                   {card.label}
                 </p>
                 <p
                   className={cn(
-                    "text-[1.625rem] leading-none font-semibold tracking-tight tabular-nums",
+                    "font-display text-[2.25rem] leading-none tabular-nums",
                     card.alert !== undefined && dropTone,
                   )}
                 >
                   <CountUp value={card.value} format={card.format} />
                 </p>
                 <div className="self-center">{card.chart}</div>
-                <p className="col-span-2 truncate text-xs text-muted-foreground tabular-nums">{card.detail}</p>
+                <p className="col-span-2 truncate text-xs text-background/70 tabular-nums">{card.detail}</p>
               </TooltipTrigger>
               <TooltipContent side="bottom" className="max-w-64 flex-col items-start gap-1 px-3 py-2.5 text-left">
                 <span className="font-semibold">{card.label}</span>
